@@ -1,7 +1,7 @@
 {
   "name": "kalilauncher",
   "productName": "KaliLauncher",
-  "version": "1.1.0",
+  "version": "1.1.7",
   "description": "A standalone Minecraft launcher with version selection, mod loaders, and custom modpacks.",
   "main": "main.js",
   "author": "Gurika Kartvelishvili",
@@ -82,7 +82,7 @@
   "allowScripts": {
     "electron@31.7.7": true
   },
- "overrides": {
-  "yauzl": "^3.3.1"
-}
+  "overrides": {
+    "yauzl": "^3.3.1"
+  }
 }
