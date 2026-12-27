@@ -14,8 +14,7 @@ contextBridge.exposeInMainWorld('rocket', {
   installUpdate: () => call('update:install'),
 
   mcVersions: (loader, snapshots) => call('versions:mc', { loader, snapshots }),
-  loaderVersions: (loader, mc) => call('versions:loader', { loader, mc }),
-  optifineJars: () => call('optifine:list'),
+  bestLoader: (loader, mc) => call('versions:best', { loader, mc }),
 
   launch: (opts) => call('launch', opts),
   stop: () => call('launch:stop'),
@@ -26,7 +25,11 @@ contextBridge.exposeInMainWorld('rocket', {
   installPack: (id) => call('packs:install', id),
   updatePack: (id) => call('packs:update', id),
   removePack: (id) => call('packs:remove', id),
-  newPack: (options) => call('packs:scaffold', options),
+  createPack: (options) => call('packs:create', options),
+
+  checkUpdates: () => call('update:check'),
+  clearCache: () => call('cache:clear'),
+  resetSettings: () => call('config:reset'),
 
   openPath: (target) => call('open:path', target),
   pickSkin: () => call('pick:skin'),

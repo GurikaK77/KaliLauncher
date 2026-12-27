@@ -3,7 +3,9 @@
 
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
+const os = require('os');
 const path = require('path');
+const fs = require('fs');
 const fsp = require('fs').promises;
 const U = require('./util');
 const game = require('./game');
@@ -25,7 +27,12 @@ const DEFAULTS = {
   language: 'en',
   width: 0,
   height: 0,
-  lastPlay: { loader: 'vanilla', mc: '', loaderVersion: '' },
+  fullscreen: false,
+  accent: 'violet',
+  animations: true,
+  lastPlay: { loader: 'vanilla', mc: '' },
+  lastSession: null,
+  playTimeMs: 0,
 };
 
 /* ---------- კონფიგი ---------- */
@@ -46,7 +53,7 @@ function createWindow() {
     height: 800,
     minWidth: 980,
     minHeight: 640,
-    backgroundColor: '#090d16',
+    backgroundColor: '#110d1a',
     title: 'KaliLauncher',
     autoHideMenuBar: true,
     webPreferences: {
@@ -68,9 +75,40 @@ const restoreWindow = () => {
     win.focus();
   }
 };
+/* ---------- ჩამოტვირთვის სიჩქარე და სათამაშო დრო ---------- */
+
+let speedMark = { bytes: 0, at: 0 };
+let speed = 0;
+function downloadSpeed() {
+  const now = Date.now();
+  const dt = now - speedMark.at;
+  if (dt >= 700) {
+    speed = dt < 5000 ? (U.net.bytes - speedMark.bytes) / (dt / 1000) : 0;
+    speedMark = { bytes: U.net.bytes, at: now };
+  }
+  return speed;
+}
+
+let sessionStart = null;
+const stats = () => ({ lastSession: config.lastSession, playTimeMs: config.playTimeMs });
+function closeSession() {
+  if (!sessionStart) return false;
+  const ms = Date.now() - sessionStart;
+  sessionStart = null;
+  config.playTimeMs = (config.playTimeMs || 0) + ms;
+  if (config.lastSession) config.lastSession.durationMs = ms;
+  return true;
+}
+
 const onProgress = (p) => {
-  send('progress', p);
-  if (p && p.exit !== undefined) restoreWindow();
+  send('progress', { ...p, speed: downloadSpeed() });
+  if (p && p.exit !== undefined) {
+    restoreWindow();
+    if (closeSession()) {
+      send('session', stats());
+      saveConfig().catch(() => {});
+    }
+  }
 };
 const onLog = (line) => send('log', line);
 
@@ -131,6 +169,13 @@ app.whenReady().then(async () => {
   setupAutoUpdater();
 });
 
+// ლაუნჩერი თუ თამაშის დროს დაიხურა, დრო მაინც ჩაიწეროს
+app.on('before-quit', () => {
+  if (closeSession()) {
+    try { fs.writeFileSync(configFile, JSON.stringify(config, null, 2)); } catch { /* არაფერი */ }
+  }
+});
+
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 
@@ -151,44 +196,80 @@ handle('config:get', async () => ({
     optifine: P.optifine(),
   },
   platform: process.platform,
+  uuid: offlineUuid(),
+  systemRam: Math.round(os.totalmem() / (1024 * 1024)),
 }));
 
 handle('config:set', async (patch) => {
   config = { ...config, ...patch };
   await saveConfig();
+  return { uuid: offlineUuid() };
+});
+
+handle('config:reset', async () => {
+  const { playerName, skin, language, lastPlay, lastSession, playTimeMs } = config;
+  config = { ...DEFAULTS, playerName, skin, language, lastPlay, lastSession, playTimeMs };
+  await saveConfig();
   return true;
+});
+
+handle('cache:clear', async () => {
+  await fsp.rm(P.cache(), { recursive: true, force: true });
+  await U.mkdirp(P.cache());
+  return true;
+});
+
+handle('update:check', async () => {
+  if (!app.isPackaged) return { supported: false };
+  await autoUpdater.checkForUpdates();
+  return { supported: true };
 });
 
 handle('app:version', async () => app.getVersion());
 handle('update:install', () => { if (app.isPackaged) autoUpdater.quitAndInstall(); });
 handle('versions:mc', async ({ loader, snapshots } = {}) => game.mcVersions(loader, snapshots === undefined ? config.snapshots : Boolean(snapshots)));
-handle('versions:loader', async ({ loader, mc }) => game.loaderVersions(loader, mc));
-handle('optifine:list', async () => (await game.listOptifineJars()).map((j) => j.name));
+handle('versions:best', async ({ loader, mc }) => game.bestLoaderVersion(loader, mc));
+
+const LOADER_NAMES = { vanilla: 'Vanilla', fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', optifine: 'OptiFine' };
 
 handle('launch', async (opts) => {
+  if (game.isRunning()) throw new Error('A game is already running');
   const isPack = Boolean(opts.packId);
   let launchOpts;
+  let label;
   if (isPack) {
     const list = await packs.installed();
     const pack = list.find((p) => p.id === opts.packId);
     if (!pack) throw new Error('Modpack is not installed');
+    label = pack.name;
     launchOpts = {
       loader: pack.loader,
       mcVersion: pack.mcVersion,
-      loaderVersion: pack.loaderVersion || '',
+      loaderVersion: pack.loaderVersion || '', // ავტორმა თუ მიუთითა, ის რჩება
       gameDir: pack.dir,
       ram: pack.ram || config.ram,
     };
   } else {
+    label = `${LOADER_NAMES[opts.loader] || opts.loader} ${opts.mcVersion}`;
     launchOpts = {
       loader: opts.loader,
       mcVersion: opts.mcVersion,
-      loaderVersion: opts.loaderVersion || '',
+      loaderVersion: '',
       gameDir: P.instances(`${opts.loader}-${opts.mcVersion}`),
       ram: config.ram,
     };
-    config.lastPlay = { loader: opts.loader, mc: opts.mcVersion, loaderVersion: opts.loaderVersion || '' };
+    config.lastPlay = { loader: opts.loader, mc: opts.mcVersion };
     await saveConfig();
+  }
+
+  const { loader, mcVersion } = launchOpts;
+  if (loader !== 'vanilla' && !launchOpts.loaderVersion) {
+    launchOpts.loaderVersion = await game.bestLoaderVersion(loader, mcVersion);
+    // OptiFine-ის შემთხვევაში game.js თავად აჩვენებს, სად ჩააგდოს jar
+    if (!launchOpts.loaderVersion && loader !== 'optifine') {
+      throw new Error(`No ${LOADER_NAMES[loader] || loader} build found for Minecraft ${mcVersion}`);
+    }
+    if (launchOpts.loaderVersion) onLog(`Using ${LOADER_NAMES[loader]} ${launchOpts.loaderVersion}`);
   }
 
   await U.mkdirp(launchOpts.gameDir);
@@ -209,7 +290,15 @@ handle('launch', async (opts) => {
       extraJvm: config.extraJvm || '',
       width: config.width || 0,
       height: config.height || 0,
+      fullscreen: Boolean(config.fullscreen),
     }, { onProgress, onLog });
+
+    if (game.isRunning()) {
+      sessionStart = Date.now();
+      config.lastSession = { label, at: sessionStart, durationMs: 0 };
+      await saveConfig();
+      send('session', stats());
+    }
 
     if (isPack) await packs.markPlayed(opts.packId);
     // game.launch resolves only after the child process has passed its startup window.
@@ -238,11 +327,10 @@ handle('packs:update', async (id) => {
   return r;
 });
 handle('packs:remove', (id) => packs.remove(id, { keepWorlds: true }));
-handle('packs:scaffold', async (options = {}) => {
-  const dir = await packs.scaffold(options);
-  const openError = await shell.openPath(dir);
-  if (openError) throw new Error(`The modpack was created, but its folder could not be opened: ${openError}`);
-  return dir;
+handle('packs:create', async (options = {}) => {
+  const pack = await packs.create(options, config.playerName);
+  await shell.openPath(pack.dir); // მოდების ჩასაგდებად
+  return pack;
 });
 
 handle('open:path', async (target) => {
@@ -302,6 +390,11 @@ handle('skin:clear', async () => {
   }
   return true;
 });
+
+function offlineUuid() {
+  const name = String(config.playerName || 'Player').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16) || 'Player';
+  return U.offlineUuid(name);
+}
 
 /* ---------- Offline local skin support ---------- */
 

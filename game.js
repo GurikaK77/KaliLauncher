@@ -13,6 +13,7 @@ const RESOURCES = 'https://resources.download.minecraft.net';
 const LIBS_FALLBACK = 'https://libraries.minecraft.net/';
 const FABRIC = 'https://meta.fabricmc.net/v2';
 const FORGE_META = 'https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml';
+const FORGE_PROMOS = 'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json';
 const FORGE_JAR = 'https://maven.minecraftforge.net/net/minecraftforge/forge';
 const NEO_META = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml';
 const NEO_JAR = 'https://maven.neoforged.net/releases/net/neoforged/neoforge';
@@ -38,10 +39,15 @@ function parseMavenMetadata(xml) {
 const forgeAll = async () => parseMavenMetadata(await U.cachedText(FORGE_META, 'forge-metadata.xml', 1000 * 60 * 60 * 6));
 const neoAll = async () => parseMavenMetadata(await U.cachedText(NEO_META, 'neoforge-metadata.xml', 1000 * 60 * 60 * 6));
 
-/** NeoForge: 21.1.73 => 1.21.1, 21.0.167 => 1.21 */
+/**
+ * NeoForge → Minecraft: ძველი სქემა 21.1.73 => 1.21.1, 21.0.167 => 1.21;
+ * წლიური სქემა (26.x) ოთხნაწილიანია: 26.1.0.10 => 26.1, 26.1.2.7 => 26.1.2.
+ */
 function neoToMc(v) {
-  const [maj, min] = v.split('.');
+  if (v.includes('+')) return null; // სნეპშოტის ბილდები
+  const [maj, min, patch] = v.split(/[.\-]/);
   if (!maj || min === undefined) return null;
+  if (Number(maj) >= 26) return !patch || patch === '0' ? `${maj}.${min}` : `${maj}.${min}.${patch}`;
   return min === '0' ? `1.${maj}` : `1.${maj}.${min}`;
 }
 
@@ -86,6 +92,39 @@ async function loaderVersions(loader, mc) {
   }
   if (loader === 'optifine') return listOptifineJars().then((j) => j.map((x) => x.name));
   return [];
+}
+
+/** მოცემული MC ვერსიის უახლესი OptiFine jar; preview მხოლოდ მაშინ, თუ სხვა არ არის. */
+async function bestOptifineJar(mc) {
+  const exact = new RegExp(`(^|_)${mc.replace(/\./g, '\\.')}_`);
+  const jars = (await listOptifineJars()).map((j) => j.name).filter((n) => exact.test(n))
+    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+  return jars.find((n) => !/^preview_/i.test(n)) || jars[0] || '';
+}
+
+/**
+ * საუკეთესო ბილდი, რომ მომხმარებელს არჩევა არ მოუწიოს:
+ * Fabric: უახლესი სტაბილური; Forge: "recommended" (თუ არის), თორემ უახლესი;
+ * NeoForge: უახლესი არა-beta; OptiFine: შესაბამისი jar optifine/ საქაღალდიდან.
+ */
+async function bestLoaderVersion(loader, mc) {
+  if (loader === 'fabric') {
+    const list = await U.cachedJson(`${FABRIC}/versions/loader/${mc}`, `fabric-loader-${mc}.json`, 1000 * 60 * 60);
+    const pick = list.find((l) => l.loader.stable) || list[0];
+    return pick ? pick.loader.version : '';
+  }
+  if (loader === 'forge') {
+    const list = await loaderVersions('forge', mc);
+    const data = await U.cachedJson(FORGE_PROMOS, 'forge-promotions.json', 1000 * 60 * 60 * 6).catch(() => null);
+    const rec = data && data.promos && data.promos[`${mc}-recommended`];
+    return (rec && list.find((v) => v === rec || v.startsWith(rec + '-'))) || list[0] || '';
+  }
+  if (loader === 'neoforge') {
+    const list = await loaderVersions('neoforge', mc);
+    return list.find((v) => !/-(alpha|beta)/i.test(v)) || list[0] || '';
+  }
+  if (loader === 'optifine') return bestOptifineJar(mc);
+  return '';
 }
 
 async function listOptifineJars() {
@@ -359,7 +398,7 @@ async function installNeoForge(mc, neoVersion, prog, log) {
     jarName: `neoforge-${neoVersion}-installer.jar`,
   });
   const found = created.find((v) => v.toLowerCase().includes('neoforge')) || created[0];
-  if (!found) throw new Error('NeoCould not create the Forge version. Try another build.');
+  if (!found) throw new Error('Could not create the NeoForge version. Try another build.');
   return found;
 }
 
@@ -368,15 +407,19 @@ async function installNeoForge(mc, neoVersion, prog, log) {
  * installer ხსნის პატარა ფანჯარას, სადაც უკვე ჩასმულია ჩვენი data ფოლდერი.
  */
 async function installOptiFine(mc, jarName, prog, log) {
-  const jars = await listOptifineJars();
-  const pick = jars.find((j) => j.name === jarName) || jars.find((j) => j.name.includes(mc));
+  const name = jarName || (await bestOptifineJar(mc));
+  const pick = (await listOptifineJars()).find((j) => j.name === name);
   if (!pick) {
     throw new Error(`OptiFine JAR was not found. Add the file to: ${P.optifine()}`);
   }
-  const existing = (await localVersions()).find((v) => v.includes('OptiFine') && v.includes(mc));
-  if (existing) return existing;
+  // jar-ის სახელიდან ვიცით, რა ვერსია უნდა შეიქმნას: OptiFine_1.21.1_HD_U_J1.jar => 1.21.1-OptiFine_HD_U_J1
+  const suffix = pick.name.replace(/\.jar$/i, '').split(`_${mc}_`)[1];
+  const have = (await localVersions()).filter((v) => v.startsWith(`${mc}-OptiFine`));
+  const expected = suffix ? `${mc}-OptiFine_${suffix}` : have[0]; // გადარქმეული jar: ვიყენებთ რაც დგას
+  if (expected && have.includes(expected)) return expected;
   const created = await runInstallerGui(mc, pick.file, prog, log);
-  const found = created.find((v) => v.includes('OptiFine')) || created[0];
+  const found = created.find((v) => v.includes('OptiFine')) || created[0]
+    || (expected && (await localVersions()).includes(expected) ? expected : null);
   if (!found) throw new Error('Could not create the OptiFine version. Select the launcher data folder in the installer.');
   return found;
 }
@@ -535,6 +578,8 @@ async function launch(opts, { onProgress, onLog }) {
     gameArgs.push('--width', String(opts.width), '--height', String(opts.height));
   }
 
+  if (opts.fullscreen) gameArgs.push('--fullscreen');
+
   const args = [...jvm, merged.mainClass, ...gameArgs];
   prog('Starting…', 0.98);
   log(`$ ${path.basename(javaPath)} … ${merged.mainClass}`);
@@ -552,9 +597,10 @@ async function launch(opts, { onProgress, onLog }) {
     let started = false;
     const ready = setTimeout(() => { started = true; prog('Game is running', 1); resolve({ versionId: id, pid: child.pid }); }, 2500);
     child.on('error', (e) => { clearTimeout(ready); running = null; reject(e); });
-    child.on('close', (code) => {
+    child.on('close', (exitCode) => {
       clearTimeout(ready);
       running = null;
+      const code = child.killed ? 0 : exitCode; // "შეწყვეტა" ღილაკი ავარია არ არის
       onProgress({ stage: code === 0 ? 'Game closed' : `Game closed (exit code ${code})`, pct: 0, exit: code });
       if (!started) {
         code === 0 ? resolve({ versionId: id, pid: null }) : reject(new Error(`Game failed with exit code ${code}. Check the log.`));
@@ -570,6 +616,6 @@ function stop() {
 const isRunning = () => Boolean(running);
 
 module.exports = {
-  mcVersions, loaderVersions, listOptifineJars,
+  mcVersions, loaderVersions, bestLoaderVersion, listOptifineJars, neoToMc,
   resolveVersion, installVersion, ensureJava, launch, stop, isRunning,
 };

@@ -47,6 +47,10 @@ async function readMeta(dir, folderName) {
     tags: meta.tags || [],
     website: meta.website || '',
     changelog: meta.changelog || '',
+    nameKa: meta.nameKa || '',
+    descriptionKa: meta.descriptionKa || '',
+    theme: meta.theme || '',
+    comingSoon: Boolean(meta.comingSoon),
     icon: meta.icon || 'icon.png',
   };
 }
@@ -80,9 +84,12 @@ function hashFile(p) {
   });
 }
 
+/** პაკის ფაილები; .gitkeep მხოლოდ ცარიელი საქაღალდის დასაჭერია და არ კოპირდება. */
+const packFileList = async (dir) => (await U.walk(dir)).filter((rel) => path.posix.basename(rel) !== '.gitkeep');
+
 async function buildIndex(dir) {
   const files = {};
-  for (const rel of await U.walk(dir)) {
+  for (const rel of await packFileList(dir)) {
     const p = path.join(dir, rel);
     const st = await fsp.stat(p).catch(() => null);
     if (!st) continue;
@@ -126,11 +133,11 @@ async function available() {
       ...meta,
       icon: await iconDataUrl(dir, meta.icon),
       size: hasFiles ? await U.dirSize(filesDir) : 0,
-      fileCount: hasFiles ? (await U.walk(filesDir)).length : 0,
+      fileCount: hasFiles ? (await packFileList(filesDir)).length : 0,
       valid: hasFiles,
       installed: Boolean(inst),
       installedVersion: inst ? inst.version : null,
-      updateAvailable: inst ? await hasUpdate(meta, inst) : false,
+      updateAvailable: inst && !meta.comingSoon ? await hasUpdate(meta, inst) : false,
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, 'ka'));
@@ -169,7 +176,9 @@ async function installed() {
     const meta = await U.readJson(path.join(dir, META));
     if (!meta) continue;
     const source = path.join(SOURCE_DIR, meta.folder || meta.id);
-    const sourceMeta = (await U.exists(source)) ? await readMeta(source, meta.folder || meta.id) : null;
+    // მომხმარებლის შექმნილ პაკს modpack-files-ში წყარო არ აქვს
+    const sourceMeta = !meta.custom && (await U.exists(source)) ? await readMeta(source, meta.folder || meta.id) : null;
+    const mods = (await fsp.readdir(path.join(dir, 'mods')).catch(() => [])).filter((f) => f.toLowerCase().endsWith('.jar')).length;
     out.push({
       ...meta,
       dir,
@@ -177,11 +186,15 @@ async function installed() {
       size: await U.dirSize(dir),
       worlds: (await fsp.readdir(path.join(dir, 'saves')).catch(() => [])).filter((w) => !w.startsWith('.')).length,
       sourceVersion: sourceMeta ? sourceMeta.version : null,
-      updateAvailable: sourceMeta ? await hasUpdate(sourceMeta, meta) : false,
-      orphan: !sourceMeta,
+      updateAvailable: sourceMeta && !sourceMeta.comingSoon ? await hasUpdate(sourceMeta, meta) : false,
+      orphan: !sourceMeta && !meta.custom,
+      custom: Boolean(meta.custom),
+      nameKa: sourceMeta ? sourceMeta.nameKa : '',
+      mods,
     });
   }
-  return out.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
+  const recent = (p) => p.lastPlayed || p.installedAt || 0;
+  return out.sort((a, b) => recent(b) - recent(a));
 }
 
 /* ---------- ინსტალაცია / განახლება ---------- */
@@ -190,12 +203,13 @@ async function install(id, prog = () => {}) {
   const list = await available();
   const pack = list.find((p) => p.id === id);
   if (!pack) throw new Error(`Modpack "${id}" was not found in modpack-files`);
+  if (pack.comingSoon) throw new Error('This modpack is coming soon');
   if (!pack.valid) throw new Error(`"${pack.name}" is missing its files/ folder`);
 
   const src = packFiles(pack.folder);
   const dest = instanceDir(pack.id);
   await U.mkdirp(dest);
-  const files = await U.walk(src);
+  const files = await packFileList(src);
   let done = 0;
   for (const rel of files) {
     if (!isProtected(rel)) await U.copyFile(path.join(src, rel), path.join(dest, rel));
@@ -297,37 +311,33 @@ async function markPlayed(id) {
   if (meta) await U.writeJson(file, { ...meta, lastPlayed: Date.now() });
 }
 
-/** ცარიელი ჩონჩხი ახალი მოდპაკისთვის, რომ ხელით არ აწყობდე. */
-async function scaffold(options = {}) {
-  const name = String(options.name || '').trim();
+/** მომხმარებლის საკუთარი მოდპაკი: პირდაპირ ბიბლიოთეკაში (instances), არა modpack-files-ში. */
+async function create(options = {}, author = 'Player') {
+  const name = String(options.name || '').trim().slice(0, 60);
   if (!name) throw new Error('A modpack name is required.');
-  const folder = U.slug(name);
-  const dir = path.join(SOURCE_DIR, folder);
-  if (await U.exists(path.join(dir, 'modpack.json'))) throw new Error('A modpack with this name already exists.');
   const loader = String(options.loader || 'vanilla').toLowerCase();
   const mcVersion = String(options.mcVersion || '').trim();
-  const loaderVersion = String(options.loaderVersion || '').trim();
   if (!mcVersion) throw new Error('Choose a Minecraft version.');
   if (!['vanilla', 'fabric', 'forge', 'neoforge', 'optifine'].includes(loader)) throw new Error('Unsupported mod loader.');
-  if (loader !== 'vanilla' && !loaderVersion) throw new Error('Choose a loader version.');
-  await U.mkdirp(path.join(dir, 'files', 'mods'));
-  await U.mkdirp(path.join(dir, 'files', 'config'));
-  await U.writeJson(path.join(dir, 'modpack.json'), {
-    id: folder,
-    name,
-    version: String(options.version || '1.0.0'),
-    author: 'Gurika',
-    description: '',
-    mcVersion,
-    loader,
-    loaderVersion: loader === 'vanilla' ? '' : loaderVersion,
-    ram: 6144,
-    icon: 'icon.png',
+  const existing = await installed();
+  if (existing.some((p) => p.name.toLowerCase() === name.toLowerCase())) throw new Error('A modpack with this name already exists.');
+
+  // ქართულ სახელს slug "pack"-ად აქცევს, ამიტომ ასეთ დროს დროის ნიშნულს ვიყენებთ
+  const short = U.slug(name).slice(0, 40);
+  const base = 'my-' + (short === 'pack' ? Date.now().toString(36) : short);
+  let id = base;
+  for (let n = 2; await U.exists(instanceDir(id)); n++) id = `${base}-${n}`;
+
+  const dir = instanceDir(id);
+  for (const sub of ['mods', 'config', 'resourcepacks', 'shaderpacks']) await U.mkdirp(path.join(dir, sub));
+  await U.writeJson(path.join(dir, META), {
+    id, name, version: '1.0.0', author, description: '', mcVersion, loader, loaderVersion: '',
+    ram: 0, custom: true, installedAt: Date.now(), lastPlayed: 0,
   });
-  return dir;
+  return { id, dir };
 }
 
 module.exports = {
   setSourceDir, sourceDir, instanceDir, packSource,
-  available, installed, install, update, remove, markPlayed, scaffold,
+  available, installed, install, update, remove, markPlayed, create,
 };

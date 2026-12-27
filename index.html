@@ -6,1369 +6,1376 @@
 <title>KaliLauncher</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --paper:        oklch(0.140 0.028 300);
-    --surface:      oklch(0.185 0.032 300);
-    --sunk:         oklch(0.105 0.026 300);
-    --line:         oklch(0.290 0.032 300);
-    --line-strong:  oklch(0.390 0.036 300);
-    --ink:          oklch(0.950 0.012 296);
-    --ink-2:        oklch(0.740 0.020 298);
-    --ink-3:        oklch(0.550 0.022 300);
-    --pine:         oklch(0.660 0.190 300);
-    --pine-hi:      oklch(0.740 0.195 300);
-    --pine-wash:    oklch(0.270 0.075 300);
-    --clay:         oklch(0.760 0.175 145);
-    --clay-wash:    oklch(0.290 0.075 145);
-    --amber:        oklch(0.820 0.140 95);
-    --danger:       oklch(0.680 0.175 25);
-    --on-pine:      oklch(0.150 0.045 300);
-    --on-clay:      oklch(0.160 0.050 145);
-
-    --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
-    --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
-
-    --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
+    --h: 300; /* აქცენტის ელფერი, პარამეტრებიდან იცვლება */
+    --paper:       oklch(0.165 0.026 var(--h));
+    --surface:     oklch(0.215 0.040 var(--h));
+    --surface-2:   oklch(0.260 0.048 var(--h));
+    --sunk:        oklch(0.135 0.024 var(--h));
+    --line:        oklch(0.310 0.048 var(--h));
+    --line-strong: oklch(0.420 0.060 var(--h));
+    --ink:         oklch(0.962 0.010 var(--h));
+    --ink-2:       oklch(0.800 0.030 var(--h));
+    --ink-3:       oklch(0.690 0.035 var(--h));
+    --accent:      oklch(0.680 0.170 var(--h));
+    --accent-hi:   oklch(0.780 0.135 var(--h));
+    --accent-deep: oklch(0.500 0.160 var(--h));
+    --accent-wash: oklch(0.310 0.085 var(--h));
+    --on-accent:   oklch(0.170 0.060 var(--h));
+    --ok:          oklch(0.800 0.140 160);
+    --danger:      oklch(0.730 0.160 25);
     --out: cubic-bezier(0.22, 1, 0.36, 1);
-    --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.35);
-    --shadow-md: 0 14px 32px -14px oklch(0 0 0 / 0.6);
-    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; } /* display:flex-ს აღარ შეუძლია hidden-ის გაუქმება */
   html, body { height: 100%; margin: 0; }
   body {
-    background: var(--paper);
-    color: var(--ink);
-    font: 400 16px/1.5 Inter, 'Noto Sans Georgian', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    font-optical-sizing: auto;
+    background: var(--paper); color: var(--ink);
+    font: 400 15px/1.5 'Noto Sans Georgian', 'Segoe UI', Sylfaen, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    overflow: hidden;
-    user-select: none;
+    overflow: hidden; user-select: none;
   }
-  h1, h2, h3 { margin: 0; text-wrap: balance; }
-  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
   input, select { font: inherit; color: inherit; }
-  ::selection { background: var(--pine-wash); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+  ::selection { background: var(--accent-wash); }
+  svg { flex: none; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 3px solid var(--paper); }
 
-  .app {
-    display: grid;
-    grid-template-columns: 252px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    height: 100vh;
-  }
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; }
 
   /* ---------- გვერდითი პანელი ---------- */
-  .rail {
-    grid-row: 1 / 3;
-    background: var(--surface);
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    padding: var(--s-5) var(--s-4) var(--s-4);
-    gap: var(--s-6);
-  }
-  .brand { display: flex; align-items: center; gap: var(--s-3); padding-left: var(--s-2); }
-  .brand .mark {
-    width: 34px; height: 34px; border-radius: 9px;
-    background: linear-gradient(155deg, oklch(0.26 0.06 300), oklch(0.17 0.05 300));
-    color: var(--pine);
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 1.125rem; letter-spacing: -0.02em;
-    box-shadow: inset 0 -2px 0 oklch(0.10 0.03 300),
-      0 0 0 1px oklch(0.42 0.09 300 / 0.5),
-      0 4px 16px -4px oklch(0.66 0.190 300 / 0.5);
-  }
-  .brand b { display: block; font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; }
-  .brand small { color: var(--ink-3); font-size: 0.75rem; font-family: var(--mono); }
-
+  .rail { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 22px 14px 14px; min-height: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; margin-bottom: 26px; }
+  .brand b { display: block; font-weight: 800; font-size: 16px; line-height: 1.2; }
+  .brand small { color: var(--ink-3); font: 400 11px var(--mono); }
   .update-status {
-    margin: var(--s-3) var(--s-2) 0; padding: 8px 12px; border-radius: var(--r-sm);
-    background: var(--sunk); border: 1px solid var(--line);
-    font-size: 0.75rem; font-family: var(--mono); color: var(--ink-3);
-    display: flex; align-items: center; gap: 8px; text-align: left; cursor: default;
-    transition: background 140ms var(--out), border-color 140ms var(--out), color 140ms var(--out);
+    display: flex; align-items: center; gap: 8px; margin: -12px 2px 16px; padding: 8px 10px; border-radius: 9px;
+    background: var(--sunk); border: 1px solid var(--line); font-size: 12px; color: var(--ink-2); cursor: default;
   }
-  .update-status .dot {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: 0 0 auto;
-  }
-  .update-status[data-state="checking"] .dot { background: var(--ink-3); animation: pulse 1.2s ease-in-out infinite; }
-  .update-status[data-state="downloading"] { border-color: var(--clay); color: var(--clay); }
-  .update-status[data-state="downloading"] .dot { background: var(--clay); animation: pulse 1.2s ease-in-out infinite; }
-  .update-status[data-state="available"] { border-color: var(--clay); color: var(--clay); }
-  .update-status[data-state="available"] .dot { background: var(--clay); }
-  .update-status[data-state="ready"] {
-    border-color: var(--pine); color: var(--pine-hi); cursor: pointer; background: var(--pine-wash);
-  }
-  .update-status[data-state="ready"] .dot { background: var(--pine-hi); }
-  .update-status[data-state="ready"]:hover { filter: brightness(1.12); }
-  .update-status[data-state="error"] { border-color: var(--danger); color: var(--danger); }
-  .update-status[data-state="error"] .dot { background: var(--danger); }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .update-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-hi); flex: none; }
+  .update-status[data-state="ready"] { cursor: pointer; background: var(--accent-wash); border-color: var(--accent); color: var(--ink); }
+  .update-status[data-state="downloading"] .dot, .update-status[data-state="checking"] .dot { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
 
-  nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
   .nav-item {
-    display: flex; align-items: center; gap: var(--s-3);
-    padding: 10px var(--s-3); border-radius: var(--r-md);
-    color: var(--ink-2); font-weight: 500; text-align: left;
-    transition: background 140ms var(--out), color 140ms var(--out);
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border-radius: 11px;
+    color: var(--ink-2); font-weight: 500;
+    transition: background 160ms var(--out), color 160ms var(--out);
   }
-  .nav-item svg { width: 18px; height: 18px; flex: none; opacity: 0.75; }
-  .nav-item:hover { background: var(--sunk); color: var(--ink); }
-  .nav-item[aria-current='true'] { background: var(--pine-wash); color: oklch(0.84 0.13 300); font-weight: 600; }
-  .nav-item[aria-current='true'] svg { opacity: 1; }
-  .nav-item .badge {
-    margin-left: auto; font-family: var(--mono); font-size: 0.6875rem; font-weight: 600;
-    background: var(--clay); color: var(--on-clay); border-radius: 20px; padding: 1px 7px;
+  .nav-item svg { width: 19px; height: 19px; transition: transform 220ms var(--out); }
+  .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+  .nav-item:hover svg { transform: scale(1.12); }
+  .nav-item[aria-current="page"] { background: var(--accent-wash); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 1px oklch(0.680 0.170 var(--h) / 0.45); }
+  .badge { margin-left: auto; background: var(--accent-hi); color: var(--on-accent); border-radius: 20px; padding: 0 7px; font: 600 11px/18px var(--mono); }
+
+  .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+  .profile-card {
+    position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 11px; border-radius: 15px; background: var(--sunk); border: 1px solid var(--line);
+    transition: transform 240ms var(--out), border-color 240ms var(--out), box-shadow 240ms var(--out), background 240ms var(--out);
   }
+  .profile-card::before { /* ჰოვერზე გადამავალი ბზინვა */
+    content: ''; position: absolute; inset: 0; transform: translateX(-110%);
+    background: linear-gradient(105deg, transparent 30%, oklch(0.9 0.08 var(--h) / 0.16) 50%, transparent 70%);
+    transition: transform 650ms var(--out); pointer-events: none;
+  }
+  .profile-card:hover, .profile-card:focus-visible {
+    transform: translateY(-3px); border-color: var(--accent); background: var(--surface-2);
+    box-shadow: 0 14px 30px -12px oklch(0.680 0.170 var(--h) / 0.75);
+  }
+  .profile-card:hover::before { transform: translateX(110%); }
+  .profile-card:active { transform: translateY(-1px) scale(0.985); }
+  .profile-card[aria-current="page"] { border-color: var(--accent); background: var(--accent-wash); }
+  .head { position: relative; width: 42px; height: 42px; flex: none; }
+  .head canvas { width: 42px; height: 42px; border-radius: 10px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 2px var(--line-strong); transition: box-shadow 240ms var(--out), transform 240ms var(--out); }
+  .profile-card:hover .head canvas { transform: scale(1.07) rotate(-3deg); box-shadow: 0 0 0 2px var(--accent-hi); }
+  .head i { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-3); border: 2px solid var(--sunk); }
+  .head i.on { background: var(--ok); }
+  .pc-text { min-width: 0; flex: 1; }
+  .pc-text b { display: block; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-text small { display: block; color: var(--ink-3); font-size: 11px; line-height: 1.35; }
+  .profile-card .chev { width: 16px; height: 16px; color: var(--ink-3); transition: transform 240ms var(--out), color 240ms var(--out); }
+  .profile-card:hover .chev { transform: translateX(3px); color: var(--accent-hi); }
 
-  .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s-3); }
-  .who { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2); border-top: 1px solid var(--line); padding-top: var(--s-4); }
-  .who canvas { width: 32px; height: 64px; image-rendering: pixelated; }
-  .who b { display: block; font-size: 0.9375rem; line-height: 1.2; }
-  .who small { color: var(--ink-3); font-size: 0.75rem; }
-
-  /* ---------- ხედები ---------- */
-  main { overflow-y: auto; padding: var(--s-7) var(--s-7) var(--s-8); }
-  main::-webkit-scrollbar { width: 10px; }
-  main::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; border: 3px solid var(--paper); }
-  .view { display: none; max-width: 1000px; }
-  .view.on { display: block; animation: rise 380ms var(--out) both; }
+  /* ---------- ძირითადი ---------- */
+  .column { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+  .content { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+  main { flex: 1; overflow-y: auto; padding: 28px 32px 36px; min-height: 0; }
+  .view { display: none; max-width: 1080px; margin: 0 auto; }
+  .view.on { display: block; animation: rise 320ms var(--out) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-
-  .eyebrow {
-    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--pine); margin-bottom: var(--s-2);
-  }
-  h1 { font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-  .lede { color: var(--ink-2); margin: var(--s-3) 0 0; max-width: 62ch; }
-
-  /* ---------- გაშვება ---------- */
-  .play-grid { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: var(--s-8); margin-top: var(--s-7); align-items: start; }
-  @media (max-width: 1080px) { .play-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); } }
-
-  .field-label {
-    display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--ink-3); margin-bottom: var(--s-2);
-  }
-
-  .new-pack-card {
-    margin-top: var(--s-6); padding: var(--s-5); background: var(--surface);
-    border: 1px solid var(--line); border-radius: var(--r-lg);
-  }
-  .new-pack-fields { display: flex; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; }
-  .new-pack-fields > div { flex: 1 1 260px; min-width: 200px; }
-  .new-pack-version { flex: 0 1 140px !important; min-width: 120px !important; }
-  .new-pack-fields .btn { flex: 0 0 auto; height: 42px; padding: 0 22px; }
-  .new-pack-hint { margin-top: var(--s-3); font-size: 0.8125rem; color: var(--ink-3); }
-  .new-pack-hint code { font-family: var(--mono); color: var(--ink-2); }
-  .new-pack-hint.is-error { color: var(--danger); }
-  .new-pack-hint.is-ok { color: oklch(0.78 0.16 300); }
-
-  .loaders { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-  .loader-chip {
-    padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-strong);
-    font-weight: 500; color: var(--ink-2); background: var(--surface);
-    transition: transform 140ms var(--out), border-color 140ms var(--out), color 140ms var(--out), background 140ms var(--out);
-  }
-  .loader-chip:hover { border-color: var(--pine); color: var(--ink); }
-  .loader-chip:active { transform: scale(0.97); }
-  .loader-chip[aria-pressed='true'] {
-    background: var(--pine); border-color: var(--pine); color: var(--on-pine); font-weight: 600;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .selects { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-6); }
-  @media (max-width: 640px) { .selects { grid-template-columns: 1fr; } }
-  .select-wrap { position: relative; }
-  select {
-    appearance: none; width: 100%; padding: 13px 40px 13px 14px;
-    background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
-    font-family: var(--mono); font-size: 0.9375rem; cursor: pointer;
-    transition: border-color 140ms var(--out), box-shadow 140ms var(--out);
-  }
-  select:hover:enabled { border-color: var(--pine); }
-  select:disabled { color: var(--ink-3); background: var(--sunk); cursor: not-allowed; }
-  .select-wrap::after {
-    content: ''; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px;
-    border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3);
-    transform: translateY(-70%) rotate(45deg); pointer-events: none;
-  }
-  .skeleton {
-    height: 48px; border-radius: var(--r-md);
-    background: linear-gradient(90deg, var(--sunk) 25%, oklch(0.32 0.03 300) 37%, var(--sunk) 63%);
-    background-size: 400% 100%; animation: shimmer 1.4s linear infinite;
-  }
-  @keyframes shimmer { to { background-position: -135% 0; } }
-
-  .launch-row { display: flex; align-items: center; gap: var(--s-5); margin-top: var(--s-7); flex-wrap: wrap; }
-  .btn-launch {
-    display: inline-flex; align-items: center; gap: var(--s-3);
-    padding: 17px 34px 17px 30px; border-radius: 14px;
-    background: linear-gradient(155deg, var(--pine-hi), var(--pine));
-    color: var(--on-pine);
-    font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em;
-    box-shadow: 0 12px 28px -10px oklch(0.660 0.190 300 / 0.55), inset 0 -2px 0 oklch(0.46 0.15 300);
-    transition: transform 160ms var(--out), box-shadow 160ms var(--out), filter 160ms var(--out);
-  }
-  .btn-launch svg { width: 20px; height: 20px; }
-  .btn-launch:hover:enabled { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn-launch:active:enabled { transform: translateY(1px) scale(0.99); }
-  .btn-launch:disabled { background: var(--line-strong); color: var(--ink-3); box-shadow: none; cursor: progress; }
-  .launch-note { color: var(--ink-3); font-size: 0.875rem; }
-  .launch-note b { color: var(--ink-2); font-family: var(--mono); font-weight: 600; }
-
-  .error-strip {
-    display: none; margin-top: var(--s-5); padding: var(--s-3) var(--s-4);
-    background: oklch(0.24 0.06 25); border: 1px solid oklch(0.40 0.10 25);
-    border-radius: var(--r-md); color: var(--danger); font-size: 0.9375rem;
-  }
-  .error-strip.on { display: block; }
-
-  /* ---------- პროფილი ---------- */
-  .profile { background: var(--sunk); border-radius: var(--r-lg); padding: var(--s-5); }
-  .profile h3 { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
-  .skin-stage { display: flex; justify-content: center; padding: var(--s-5) 0 var(--s-4); }
-  .skin-stage canvas { width: 88px; height: 176px; image-rendering: pixelated; filter: drop-shadow(0 14px 18px oklch(0 0 0 / 0.5)); }
-  .text-input {
-    width: 100%; padding: 11px 13px; background: var(--surface);
-    border: 1px solid var(--line-strong); border-radius: var(--r-sm);
-    font-family: var(--mono); font-size: 0.9375rem;
-  }
-  .text-input:focus-visible { outline: 2px solid var(--pine); outline-offset: 1px; border-color: var(--pine); }
-  .profile-actions { display: flex; gap: var(--s-2); margin-top: var(--s-3); }
-  .btn-ghost {
-    flex: 1; padding: 9px 12px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
-    background: var(--surface); font-size: 0.875rem; font-weight: 500; color: var(--ink-2);
-    transition: border-color 140ms var(--out), color 140ms var(--out);
-  }
-  .btn-ghost:hover { border-color: var(--pine); color: var(--ink); }
-  .uuid { margin-top: var(--s-4); font-family: var(--mono); font-size: 0.6875rem; color: var(--ink-3); word-break: break-all; }
-
-  /* ---------- სიები ---------- */
-  .list { margin-top: var(--s-6); border-top: 1px solid var(--line); }
-  .row {
-    display: grid; grid-template-columns: 64px minmax(0, 1fr) auto;
-    gap: var(--s-4); align-items: center;
-    padding: var(--s-5) var(--s-2); border-bottom: 1px solid var(--line);
-    transition: background 160ms var(--out);
-  }
-  .row:hover { background: var(--surface); }
-  .thumb {
-    width: 64px; height: 64px; border-radius: var(--r-md); overflow: hidden;
-    background: var(--pine-wash); display: grid; place-items: center;
-    font-weight: 800; font-size: 1.5rem; color: var(--pine); image-rendering: pixelated;
-  }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-  .row h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.015em; }
-  .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-3); margin-top: 3px; }
-  .meta span + span::before { content: '·'; margin: 0 6px; color: var(--line-strong); }
-  .desc { color: var(--ink-2); font-size: 0.9375rem; margin-top: var(--s-2); max-width: 68ch; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .row-actions { display: flex; align-items: center; gap: var(--s-2); }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .lede { color: var(--ink-2); margin-top: 4px; }
 
   .btn {
-    padding: 10px 18px; border-radius: var(--r-sm); background: var(--pine);
-    color: var(--on-pine); font-weight: 600; font-size: 0.9375rem;
-    transition: background 140ms var(--out), transform 140ms var(--out);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+    background: var(--accent-hi); color: var(--on-accent); font-weight: 700; white-space: nowrap;
+    transition: filter 160ms var(--out), transform 160ms var(--out);
   }
-  .btn:hover:enabled { background: var(--pine-hi); }
-  .btn:active:enabled { transform: scale(0.98); }
-  .btn:disabled { background: var(--line-strong); color: var(--ink-3); cursor: not-allowed; }
-  .btn.clay { background: var(--clay); color: var(--on-clay); }
-  .btn.clay:hover:enabled { background: oklch(0.82 0.175 145); }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: var(--r-sm); border: 1px solid var(--line);
-    display: grid; place-items: center; color: var(--ink-3);
-    transition: border-color 140ms var(--out), color 140ms var(--out);
-  }
-  .icon-btn svg { width: 16px; height: 16px; }
-  .icon-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .btn:hover:enabled { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn:active:enabled { transform: scale(0.97); }
+  .btn:disabled { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--ink-2); font-weight: 500; }
+  .btn.ghost:hover:enabled { border-color: var(--accent-hi); color: var(--ink); }
+  .btn.ghost:disabled { border-color: var(--line); }
+  .btn.danger { background: var(--danger); color: oklch(0.17 0.05 25); }
+  .btn svg { width: 16px; height: 16px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); display: grid; place-items: center; color: var(--ink-2); flex: none; transition: border-color 160ms, color 160ms; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .icon-btn:hover { border-color: var(--accent-hi); color: var(--ink); }
   .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
-    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; font-family: var(--mono);
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); color: var(--ink-2); }
+  .tag.ok { color: var(--ok); }
+  .tag.accent { background: var(--accent-wash); color: var(--ink); }
+  .text-input { width: 100%; min-width: 0; padding: 11px 14px; border-radius: 10px; background: var(--sunk); border: 1px solid var(--line-strong); }
+  select {
+    appearance: none; padding: 11px 38px 11px 14px; border-radius: 10px; background-color: var(--sunk); border: 1px solid var(--line-strong); cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 19px) 55%, calc(100% - 14px) 55%; background-size: 5px 5px; background-repeat: no-repeat;
   }
-  .pill.update { background: var(--clay-wash); color: oklch(0.82 0.15 145); }
-  .pill.ok { background: var(--pine-wash); color: oklch(0.84 0.13 300); }
-  .pill.dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  select:disabled { color: var(--ink-3); cursor: not-allowed; }
+  option { background: var(--sunk); }
+  .error-strip { margin-top: 14px; padding: 12px 16px; border-radius: 11px; background: oklch(0.26 0.07 25); border: 1px solid oklch(0.45 0.11 25); color: oklch(0.86 0.08 25); user-select: text; word-break: break-word; }
 
-  /* ---------- ცარიელი მდგომარეობა ---------- */
-  .empty { margin-top: var(--s-6); padding: var(--s-7) var(--s-6); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
-  .empty h3 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; }
-  .empty p { color: var(--ink-2); margin: var(--s-3) 0 var(--s-5); max-width: 60ch; }
-  pre {
-    margin: 0; padding: var(--s-4); background: var(--sunk); border-radius: var(--r-md);
-    font-family: var(--mono); font-size: 0.75rem; line-height: 1.7; color: var(--ink-2);
-    overflow-x: auto; user-select: text;
+  /* ---------- გაშვება ---------- */
+  .hero { position: relative; min-height: 292px; border-radius: 22px; overflow: hidden; display: flex; align-items: flex-end; border: 1px solid var(--line); }
+  .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-art .sky { fill: oklch(0.300 0.090 var(--h)); }
+  .hero-art .far { fill: oklch(0.385 0.110 var(--h)); }
+  .hero-art .near { fill: oklch(0.230 0.070 var(--h)); }
+  .hero-art .front { fill: oklch(0.170 0.045 var(--h)); }
+  .hero-art .sun { fill: oklch(0.940 0.040 var(--h)); }
+  .hero-body { position: relative; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px; }
+  .hero h1 { font-size: clamp(24px, 2.7vw, 32px); margin-bottom: 14px; text-shadow: 0 2px 16px oklch(0.12 0.04 var(--h) / 0.9); }
+  .field { display: block; }
+  .field > span { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+  .hero .field select { min-width: 220px; font-family: var(--mono); background-color: oklch(0.14 0.03 var(--h) / 0.92); }
+  .btn-launch {
+    display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 200px; height: 68px; padding: 0 30px; border-radius: 16px;
+    background: var(--accent-hi); color: var(--on-accent); font-size: 21px; font-weight: 800;
+    border-bottom: 5px solid var(--accent-deep);
+    box-shadow: 0 16px 34px -14px oklch(0.680 0.170 var(--h) / 0.9);
+    transition: transform 160ms var(--out), filter 160ms var(--out);
   }
-  .empty-actions { display: flex; gap: var(--s-3); margin-top: var(--s-5); }
+  .btn-launch svg { width: 20px; height: 20px; }
+  .btn-launch:hover:enabled { filter: brightness(1.08); transform: translateY(-2px); }
+  .btn-launch:active:enabled { transform: translateY(1px); }
+  .btn-launch:disabled { background: var(--surface-2); color: var(--ink-3); border-bottom-color: var(--line); box-shadow: none; cursor: default; }
+  .loaders { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip { padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); font-weight: 500; transition: border-color 160ms, color 160ms, transform 160ms var(--out); }
+  .chip:hover { border-color: var(--accent-hi); color: var(--ink); transform: translateY(-1px); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .loader-note { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; min-height: 22px; font-size: 13px; color: var(--ink-3); }
+  .loader-note button { color: var(--accent-hi); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { display: block; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-height: 118px; }
+  button.card { transition: border-color 200ms var(--out), transform 200ms var(--out); }
+  button.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card small { display: block; font-size: 12.5px; color: var(--ink-3); }
+  .card strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; line-height: 1.4; margin-top: 4px; }
+  .card span.sub { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+  .card span.link { display: block; margin-top: 6px; font-size: 13px; color: var(--accent-hi); font-weight: 600; }
+  .meter { display: block; height: 8px; border-radius: 8px; background: var(--sunk); margin-top: 12px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--accent); border-radius: 8px; }
+
+  /* ---------- რესურსები ---------- */
+  .res-list { display: flex; flex-direction: column; gap: 16px; }
+  .feature { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); min-height: 190px; display: flex; align-items: stretch; }
+  .feature-art { width: 190px; flex: none; display: grid; place-items: center; background: var(--accent-wash); }
+  .feature-art img { width: 128px; height: 128px; object-fit: cover; image-rendering: pixelated; border-radius: 18px; }
+  .feature-art b { font-size: 48px; color: var(--accent-hi); }
+  .feature-body { position: relative; flex: 1; min-width: 0; padding: 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .feature h2 { font-size: 24px; font-weight: 800; line-height: 1.25; }
+  .feature p { color: var(--ink-2); max-width: 60ch; }
+  .feature .meta { font: 400 12px var(--mono); color: var(--ink-3); }
+  .feature-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+
+  /* საახალწლო ბარათი */
+  .feature.newyear { min-height: 320px; border-color: oklch(0.75 0.12 85 / 0.55); background: linear-gradient(120deg, oklch(0.24 0.07 250), oklch(0.19 0.05 265) 55%, oklch(0.25 0.09 25)); }
+  .feature.newyear .feature-art { width: 270px; background: none; align-items: end; }
+  .feature.newyear .feature-art svg { width: 230px; height: 270px; }
+  .feature.newyear .feature-body { padding-top: 52px; }
+  .feature.newyear h2 { font-size: 36px; color: oklch(0.93 0.09 90); }
+  .feature.newyear p { color: oklch(0.90 0.02 250); }
+  .feature.newyear .meta { color: oklch(0.82 0.03 250); }
+  .feature.newyear .tag { background: oklch(0.93 0.09 90); color: oklch(0.25 0.06 60); }
+  .feature.newyear .tag.soon { background: oklch(0.58 0.19 27); color: white; }
+  .feature.newyear .btn { background: oklch(0.90 0.11 90); color: oklch(0.22 0.06 60); }
+  .feature.newyear .btn:disabled { background: oklch(0.35 0.04 260); color: oklch(0.82 0.02 260); }
+  .snow, .snow::after { position: absolute; inset: 0; pointer-events: none; }
+  .snow {
+    background-image:
+      radial-gradient(circle at 23px 31px, rgba(255,255,255,0.9) 0 2.2px, transparent 3.0px),
+      radial-gradient(circle at 137px 12px, rgba(255,255,255,0.7) 0 1.4px, transparent 2.2px),
+      radial-gradient(circle at 201px 96px, rgba(255,255,255,0.8) 0 2.6px, transparent 3.4000000000000004px),
+      radial-gradient(circle at 74px 148px, rgba(255,255,255,0.65) 0 1.6px, transparent 2.4000000000000004px),
+      radial-gradient(circle at 168px 205px, rgba(255,255,255,0.85) 0 2px, transparent 2.8px);
+    background-size: 230px 230px;
+    animation: snow 12s linear infinite;
+    opacity: 0.7;
+  }
+  .snow::after {
+    content: '';
+    background-image:
+      radial-gradient(circle at 11px 57px, rgba(255,255,255,0.7) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 59px 9px, rgba(255,255,255,0.5) 0 1.3px, transparent 2.1px),
+      radial-gradient(circle at 121px 88px, rgba(255,255,255,0.75) 0 0.9px, transparent 1.7000000000000002px),
+      radial-gradient(circle at 33px 139px, rgba(255,255,255,0.55) 0 1.2px, transparent 2.0px),
+      radial-gradient(circle at 147px 151px, rgba(255,255,255,0.65) 0 1px, transparent 1.8px);
+    background-size: 170px 170px;
+    animation: snow2 14s linear infinite;
+  }
+  @keyframes snow { to { background-position: 0 230px; } }
+  @keyframes snow2 { to { background-position: 0 170px; } }
+  .drift { position: absolute; left: 0; bottom: 0; width: 100%; height: 22px; pointer-events: none; }
+  .lights { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 0 14px; pointer-events: none; }
+  .lights::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; border-top: 2px solid oklch(0.45 0.05 150); }
+  .lights i { position: relative; width: 10px; height: 14px; margin-top: 8px; border-radius: 45% 45% 50% 50%; background: var(--c); box-shadow: 0 0 12px 3px var(--c); animation: twinkle 1.8s ease-in-out infinite; animation-delay: var(--d); }
+  .lights i:nth-child(even) { margin-top: 14px; }
+  @keyframes twinkle { 50% { opacity: 0.35; box-shadow: 0 0 3px 0 var(--c); } }
+
+  /* ---------- ბიბლიოთეკა ---------- */
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .lib-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color 200ms var(--out), transform 200ms var(--out); }
+  .lib-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .cover { height: 120px; position: relative; background: var(--accent-wash); }
+  .cover svg { width: 100%; height: 100%; display: block; }
+  .cover img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; padding: 14px; }
+  .cover .tag { position: absolute; top: 10px; left: 10px; background: oklch(0.14 0.02 var(--h) / 0.85); color: var(--ink); }
+  .lib-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .lib-body h3 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lib-body p { font-size: 12.5px; color: var(--ink-3); }
+  .lib-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .lib-actions .btn { flex: 1; }
+  .new-tile { min-height: 250px; border: 2px dashed var(--line-strong); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--ink-2); font-weight: 600; transition: border-color 200ms, color 200ms, background 200ms; }
+  .new-tile:hover { border-color: var(--accent-hi); color: var(--ink); background: var(--surface); }
+  .new-tile b { font-size: 34px; font-weight: 400; line-height: 1; color: var(--accent-hi); }
+  .notice { margin-bottom: 16px; padding: 12px 16px; border-radius: 11px; background: var(--accent-wash); }
+  .empty { padding: 36px; border: 1px dashed var(--line-strong); border-radius: 18px; background: var(--surface); }
+  .empty h3 { font-size: 20px; }
+  .empty p { color: var(--ink-2); margin: 6px 0 18px; }
+
+  /* ---------- პროფილი ---------- */
+  .profile-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1060px) { .profile-grid { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .skin-stage { display: flex; justify-content: center; gap: 34px; padding: 26px 10px 18px; border-radius: 14px; background: radial-gradient(ellipse at 50% 100%, var(--accent-wash), var(--sunk) 70%); }
+  .skin-stage figure { margin: 0; text-align: center; }
+  .skin-stage canvas { width: 112px; height: 224px; image-rendering: pixelated; display: block; filter: drop-shadow(0 14px 14px oklch(0 0 0 / 0.55)); transition: transform 300ms var(--out); }
+  .skin-stage figure:hover canvas { transform: translateY(-6px) scale(1.04); }
+  .skin-stage figcaption { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+  .row-gap { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .row-gap .btn { flex: 1; }
+  .note { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
+  .note.error { color: var(--danger); }
+  .note.ok { color: var(--ok); }
+  .inline { display: flex; gap: 10px; align-items: center; }
+  .profile-side { display: flex; flex-direction: column; gap: 16px; }
+  .panel label.title { display: block; font-weight: 700; margin-bottom: 10px; }
+  .uuid { flex: 1; min-width: 0; font: 400 12.5px var(--mono); color: var(--ink-2); user-select: text; word-break: break-all; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .facts div { background: var(--sunk); border-radius: 12px; padding: 14px; min-width: 0; }
+  .facts small { display: block; color: var(--ink-3); font-size: 12px; }
+  .facts strong { display: block; font-size: 16px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ---------- პარამეტრები ---------- */
-  .settings { margin-top: var(--s-6); border-top: 1px solid var(--line); }
-  .settings-section-title { margin: 22px 0 4px; font-size: 0.95rem; color: var(--pine-hi); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-  .coming-soon { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); color: var(--ink-3); border-radius: 999px; padding: 7px 12px; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  .new-pack-fields { display: grid; grid-template-columns: minmax(190px, 1.5fr) repeat(3, minmax(145px, 1fr)) auto; align-items: end; gap: var(--s-3); }
-  .new-pack-fields > div { min-width: 0; }
-  .new-pack-version { min-width: 0 !important; }
-  .new-pack-fields select { width: 100%; min-width: 0; }
-  @media (max-width: 900px) { .new-pack-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .new-pack-fields { grid-template-columns: 1fr; } }
-  .set-row {
-    display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s-5);
-    align-items: center; padding: var(--s-5) var(--s-2); border-bottom: 1px solid var(--line);
-  }
-  @media (max-width: 820px) { .set-row { grid-template-columns: 1fr; gap: var(--s-3); } }
-  .set-row b { font-weight: 600; }
-  .set-row p { margin: 3px 0 0; color: var(--ink-3); font-size: 0.875rem; }
-  .ram-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; min-width: 72px; text-align: right; }
-  input[type='range'] { flex: 1; accent-color: var(--pine); }
-  .path {
-    font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); background: var(--sunk);
-    padding: 8px 10px; border-radius: var(--r-sm); user-select: text; word-break: break-all;
-  }
-  .switch {
-    width: 46px; height: 26px; border-radius: 999px; background: var(--line-strong);
-    position: relative; transition: background 180ms var(--out); justify-self: start;
-  }
-  .switch::after {
-    content: ''; position: absolute; inset: 3px auto 3px 3px; width: 20px; border-radius: 50%;
-    background: var(--surface); box-shadow: var(--shadow-sm); transition: transform 220ms var(--out);
-  }
-  .switch[aria-checked='true'] { background: var(--pine); }
-  .switch[aria-checked='true']::after { transform: translateX(20px); }
-  .row-inline { display: flex; align-items: center; gap: var(--s-3); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .tabs button { flex: 1; text-align: center; padding: 9px 14px; border-radius: 9px; color: var(--ink-2); font-weight: 500; }
+  .tabs button:hover { color: var(--ink); background: var(--surface-2); }
+  .tabs button[aria-selected="true"] { background: var(--accent-wash); color: var(--ink); font-weight: 700; }
+  .set-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 4px 22px; }
+  .set-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .set-row:last-child { border-bottom: 0; }
+  .set-row b { font-weight: 700; }
+  .set-row p { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+  @media (max-width: 1040px) { .set-row { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+  .control { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .control > select, .control > .text-input { flex: 1; }
+  .switch { width: 48px; height: 28px; border-radius: 999px; background: var(--line-strong); position: relative; flex: none; transition: background 180ms var(--out); }
+  .switch::after { content: ''; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform 220ms var(--out); }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .segmented { display: flex; background: var(--sunk); border-radius: 11px; padding: 4px; gap: 4px; }
+  .segmented button { padding: 7px 18px; border-radius: 8px; color: var(--ink-2); }
+  .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; background: oklch(0.70 0.16 var(--s)); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); transition: transform 160ms var(--out); }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+  input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  .mono { font-family: var(--mono); font-weight: 600; }
+  .path { flex: 1; min-width: 0; font: 400 12px var(--mono); color: var(--ink-2); background: var(--sunk); padding: 9px 11px; border-radius: 9px; user-select: text; word-break: break-all; }
 
   /* ---------- სტატუსი და ლოგი ---------- */
-  .status {
-    display: flex; align-items: center; gap: var(--s-4);
-    padding: 0 var(--s-5); height: 52px;
-    background: var(--surface); border-top: 1px solid var(--line);
-  }
-  .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: var(--pine); border-radius: 3px; transform-origin: left; transition: width 320ms var(--out); }
-  .status .stage { font-size: 0.875rem; color: var(--ink-2); min-width: 220px; }
-  .status .stage.busy { color: var(--pine); font-weight: 500; }
-  .log-toggle { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 0.75rem; color: var(--ink-3); padding: 6px 10px; border-radius: var(--r-sm); }
-  .log-toggle:hover { background: var(--sunk); color: var(--ink); }
+  .status { background: var(--surface); border-top: 1px solid var(--line); padding: 12px 32px 14px; position: relative; z-index: 45; }
+  .status-line { display: flex; align-items: center; gap: 14px; font-size: 13.5px; }
+  .status-line .stage { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .status-line .numbers { font: 400 12.5px var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .log-toggle { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); padding: 2px 8px; border-radius: 7px; }
+  .log-toggle:hover { color: var(--ink); background: var(--surface-2); }
+  .bar { height: 7px; border-radius: 7px; background: var(--sunk); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 7px; transition: width 320ms var(--out); }
 
+  .console-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
   .console {
-    position: fixed; left: 252px; right: 0; bottom: 52px; height: 42vh;
-    background: oklch(0.095 0.022 300); color: oklch(0.85 0.014 300);
-    transform: translateY(calc(100% + 52px)); transition: transform 420ms var(--out);
-    display: flex; flex-direction: column; box-shadow: var(--shadow-md); z-index: 40;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48%; pointer-events: auto;
+    background: oklch(0.11 0.02 var(--h)); border-top: 1px solid var(--line-strong); display: flex; flex-direction: column;
+    transform: translateY(calc(100% + 90px)); visibility: hidden; transition: transform 400ms var(--out), visibility 0s 400ms;
   }
-  .console.on { transform: translateY(0); }
-  .console header {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-    padding: var(--s-3) var(--s-5); border-bottom: 1px solid oklch(0.22 0.03 300);
-    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: oklch(0.60 0.03 300);
-  }
-  .console header > span { justify-self: start; }
-  .console header .row-inline { justify-self: end; display: flex; gap: var(--s-4); }
-  .console header button { color: oklch(0.62 0.03 300); font-family: var(--mono); font-size: 0.75rem; }
-  .console header button:hover { color: oklch(0.92 0.015 300); }
-  #btnCloseLog {
-    justify-self: center; display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 28px; border-radius: 999px; background: var(--surface);
-    border: 1px solid var(--line-strong); color: var(--ink-2); font-family: inherit;
-    font-size: 0.8125rem; font-weight: 600; text-transform: none; letter-spacing: 0;
-    transition: background 140ms var(--out), border-color 140ms var(--out), color 140ms var(--out), transform 140ms var(--out);
-  }
-  #btnCloseLog svg { width: 15px; height: 15px; }
-  #btnCloseLog:hover { background: var(--pine-wash); border-color: var(--pine); color: var(--pine-hi); }
-  #btnCloseLog:active { transform: scale(0.96); }
-  .console .lines { flex: 1; overflow-y: auto; padding: var(--s-3) var(--s-5) var(--s-5); font-family: var(--mono); font-size: 0.75rem; line-height: 1.75; user-select: text; }
-  .console .lines div { white-space: pre-wrap; word-break: break-word; }
-  .console .lines .warn { color: var(--amber); }
-  .console .lines .err { color: oklch(0.75 0.16 25); }
-  .console .lines:empty::after { content: 'ლოგი ცარიელია. გაუშვი თამაში.'; color: oklch(0.45 0.03 300); }
+  .console.on { transform: translateY(0); visibility: visible; transition: transform 400ms var(--out); }
+  .console header { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  .console header span { flex: 1; }
+  .console header button { color: var(--ink-2); }
+  .console header button:hover { color: var(--ink); }
+  .lines { flex: 1; overflow-y: auto; padding: 10px 20px 18px; font: 400 12px/1.75 var(--mono); color: var(--ink-2); user-select: text; }
+  .lines div { white-space: pre-wrap; word-break: break-word; }
+  .lines .warn { color: oklch(0.85 0.13 90); }
+  .lines .err { color: var(--danger); }
+  .lines:empty::after { content: attr(data-empty); color: var(--ink-3); }
+
+  /* ---------- დიალოგები ---------- */
+  dialog { width: min(530px, calc(100vw - 40px)); padding: 26px; border-radius: 20px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); box-shadow: 0 30px 70px -20px black; }
+  dialog[open] { animation: rise 260ms var(--out) both; }
+  dialog::backdrop { background: oklch(0.08 0.02 var(--h) / 0.72); backdrop-filter: blur(3px); }
+  dialog h2 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
+  dialog p { color: var(--ink-2); }
+  dialog .field { margin-top: 16px; }
+  dialog .field input, dialog .field select { width: 100%; }
+  dialog .loaders { margin-top: 0; }
+  dialog .chip { padding: 7px 14px; }
+  dialog ul { margin: 12px 0 0; padding-left: 20px; color: var(--ink-2); }
+  dialog li { margin: 6px 0; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+  /* ანიმაციების გამორთვა (პარამეტრი ან სისტემის მოთხოვნა) */
+  body.still *, body.still *::before, body.still *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="rail">
     <div class="brand">
-      <span class="mark">K</span>
-      <div><b>Kali</b><small id="brandVersion">Launcher</small></div>
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 36 36">
+        <path style="fill:var(--accent-hi)" d="M18 2 33 10 18 18 3 10z"/>
+        <path style="fill:var(--accent)" d="M3 10l15 8v16L3 26z"/>
+        <path style="fill:var(--accent-deep)" d="M33 10l-15 8v16l15-8z"/>
+      </svg>
+      <div><b>KaliLauncher</b><small id="brandVersion"></small></div>
     </div>
     <button class="update-status" id="updateStatus" type="button" hidden></button>
 
-    <nav id="nav">
-      <button class="nav-item" data-view="play" aria-current="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
-        გაშვება
+    <nav class="nav">
+      <button class="nav-item" type="button" data-view="play" aria-current="page">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l13 8-13 8V4z"/></svg>
+        <span data-i18n="nav.play"></span>
       </button>
-      <button class="nav-item" data-view="resources">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 012-2h5v15H6a2 2 0 00-2 2z"/><path d="M11 4h7a2 2 0 012 2v13H11z"/></svg>
-        რესურსები
-        <span class="badge" id="badgeRes" hidden>0</span>
+      <button class="nav-item" type="button" data-view="resources">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        <span data-i18n="nav.resources"></span>
       </button>
-      <button class="nav-item" data-view="packs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg>
-        მოდპაკები
-        <span class="badge" id="badgePacks" hidden>0</span>
-      </button>
-      <button class="nav-item" data-view="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-2.88 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.88-1.2l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 003.6 14.5H3.5a2 2 0 110-4h.1a1.7 1.7 0 001.2-2.88l-.06-.06A2 2 0 117.57 4.7l.06.06a1.7 1.7 0 002.87-1.2V3.5a2 2 0 114 0v.1a1.7 1.7 0 002.88 1.2l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-1.2 2.87h.1a2 2 0 110 4h-.1z"/></svg>
-        პარამეტრები
+      <button class="nav-item" type="button" data-view="library">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+        <span data-i18n="nav.library"></span>
+        <span class="badge" id="badgeLib" hidden></span>
       </button>
     </nav>
 
     <div class="rail-foot">
-      <div class="who">
-        <canvas id="railSkin" width="16" height="32"></canvas>
-        <div><b id="railName">Player</b><small>ოფლაინ პროფილი</small></div>
-      </div>
+      <nav class="nav">
+        <button class="nav-item" type="button" data-view="settings">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-2.88 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.88-1.2l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 003.6 14.5H3.5a2 2 0 110-4h.1a1.7 1.7 0 001.2-2.88l-.06-.06A2 2 0 117.57 4.7l.06.06a1.7 1.7 0 002.87-1.2V3.5a2 2 0 114 0v.1a1.7 1.7 0 002.88 1.2l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-1.2 2.87h.1a2 2 0 110 4h-.1z"/></svg>
+          <span data-i18n="nav.settings"></span>
+        </button>
+      </nav>
+      <button class="profile-card" type="button" data-view="profile" id="profileCard" data-i18n-title="profile.open">
+        <span class="head"><canvas id="railHead" width="8" height="8" aria-hidden="true"></canvas><i id="runDot"></i></span>
+        <span class="pc-text"><b id="railName">Player</b><small data-i18n="profile.offline"></small></span>
+        <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
     </div>
   </aside>
 
-  <main>
-    <!-- გაშვება -->
-    <section class="view on" id="view-play">
-      <p class="eyebrow">სწრაფი გაშვება</p>
-      <h1>რას ვთამაშობთ დღეს?</h1>
-      <p class="lede">აირჩიე Minecraft-ის ვერსია და გაუშვი თამაში.</p>
-
-      <div class="play-grid">
-        <div>
-          <span class="field-label">ლოადერი</span>
-          <div class="loaders" id="loaders"></div>
-
-          <div class="selects">
+  <div class="column">
+    <div class="content">
+    <main id="main">
+      <!-- გაშვება -->
+      <section class="view on" id="view-play">
+        <div class="hero">
+          <svg class="hero-art" aria-hidden="true" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid slice">
+            <rect class="sky" width="920" height="300"/>
+            <path class="sun" d="M722 44h56v56h-56z"/>
+            <path class="far" d="M0 190h90v-40h70v-40h70v40h90v30h100v-60h60v-30h70v50h90v40h90v-50h80v-40h110v210H0z"/>
+            <path class="near" d="M0 232h120v-24h80v40h150v-30h110v26h120v-36h90v-22h70v40h90v24h90v50H0z"/>
+            <path class="front" d="M0 262h170v-18h120v34h190v-26h150v30h150v-18h140v36H0z"/>
+          </svg>
+          <div class="hero-body">
             <div>
-              <span class="field-label">Minecraft ვერსია</span>
-              <div class="select-wrap" id="mcWrap"><div class="skeleton"></div></div>
+              <h1 data-i18n="play.title"></h1>
+              <label class="field"><span data-i18n="play.version"></span><select id="mcSelect" disabled></select></label>
             </div>
-            <div>
-              <span class="field-label" id="lvLabel">ლოადერის ბილდი</span>
-              <div class="select-wrap" id="lvWrap"><div class="skeleton"></div></div>
-            </div>
-          </div>
-
-          <div class="launch-row">
-            <button class="btn-launch" id="btnLaunch">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/><path d="M9 12H4s.55-3.03 2-4h5"/><path d="M12 15v5s3.03-.55 4-2v-5"/></svg>
-              გაშვება
+            <button class="btn-launch" type="button" id="btnLaunch" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z"/></svg>
+              <span id="launchLabel"></span>
             </button>
-            <p class="launch-note" id="launchNote"></p>
           </div>
-          <div class="error-strip" id="playError"></div>
         </div>
-
-        <aside class="profile">
-          <h3>პროფილი</h3>
-          <div class="skin-stage"><canvas id="bigSkin" width="16" height="32"></canvas></div>
-          <label class="field-label" for="nameInput">სახელი</label>
-          <input class="text-input" id="nameInput" maxlength="16" spellcheck="false" autocomplete="off" />
-          <div class="profile-actions">
-            <button class="btn-ghost" id="btnSkin">სკინის არჩევა</button>
-            <button class="btn-ghost" id="btnSkinClear" title="სკინის მოხსნა">×</button>
-          </div>
-          <p class="uuid" id="uuidLine"></p>
-        </aside>
-      </div>
-    </section>
-
-    <!-- რესურსები -->
-    <section class="view" id="view-resources">
-      <p class="eyebrow">ბიბლიოთეკა</p>
-      <h1>რესურსები</h1>
-      <p class="lede">ხელმისაწვდომი მოდპაკები და მათი განახლებები.</p>
-      <div id="resList"></div>
-    </section>
-
-    <!-- მოდპაკები -->
-    <section class="view" id="view-packs">
-      <p class="eyebrow">დაინსტალირებული</p>
-      <h1>მოდპაკები</h1>
-      <p class="lede">მართე დაინსტალირებული მოდპაკები.</p>
-
-      <div class="new-pack-card">
-        <div class="new-pack-fields">
-          <div>
-            <span class="field-label">ახალი მოდპაკის სახელი</span>
-            <input class="text-input" id="newPackName" placeholder="e.g. Skyblock Extreme" maxlength="60" spellcheck="false" autocomplete="off" />
-          </div>
-          <div class="new-pack-version">
-            <span class="field-label">Minecraft ვერსია</span>
-            <div class="select-wrap" id="newPackMcWrap"><select id="newPackMcVersion" disabled><option>იტვირთება…</option></select></div>
-          </div>
-          <div class="new-pack-version">
-            <span class="field-label">ლოადერი</span>
-            <div class="select-wrap"><select id="newPackLoader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="optifine">OptiFine</option></select></div>
-          </div>
-          <div class="new-pack-version">
-            <span class="field-label" id="newPackLoaderVersionLabel">Loader version</span>
-            <div class="select-wrap" id="newPackLoaderVersionWrap"><select id="newPackLoaderVersion" disabled><option>Choose Minecraft version first</option></select></div>
-          </div>
-          <button class="btn" id="btnNewPack">შექმნა</button>
+        <div class="loaders" id="loaders"></div>
+        <div class="loader-note" id="loaderNote"></div>
+        <div class="error-strip" id="playError" hidden></div>
+        <div class="stats">
+          <div class="card" id="cardSession"></div>
+          <button class="card" type="button" id="cardMemory"></button>
+          <button class="card" type="button" id="cardNews"></button>
         </div>
-        <p class="new-pack-hint" id="newPackHint">ახალი მოდპაკის საქაღალდე შეიქმნება და ავტომატურად გაიხსნება.</p>
+      </section>
+
+      <!-- რესურსები -->
+      <section class="view" id="view-resources">
+        <div class="page-head"><div><h1 data-i18n="nav.resources"></h1><p class="lede" data-i18n="res.lede"></p></div></div>
+        <div class="res-list" id="resList"></div>
+      </section>
+
+      <!-- ბიბლიოთეკა -->
+      <section class="view" id="view-library">
+        <div class="page-head">
+          <div><h1 data-i18n="nav.library"></h1><p class="lede" data-i18n="lib.lede"></p></div>
+          <button class="btn" type="button" id="btnCreate">+ <span data-i18n="lib.create"></span></button>
+        </div>
+        <div class="notice" id="libNotice" hidden></div>
+        <div id="libList"></div>
+      </section>
+
+      <!-- პროფილი -->
+      <section class="view" id="view-profile">
+        <div class="page-head"><div><h1 data-i18n="prof.title"></h1><p class="lede" data-i18n="prof.lede"></p></div></div>
+        <div class="profile-grid">
+          <div class="panel">
+            <div class="skin-stage">
+              <figure><canvas id="skinFront" width="16" height="32" aria-hidden="true"></canvas><figcaption data-i18n="prof.front"></figcaption></figure>
+              <figure><canvas id="skinBack" width="16" height="32" aria-hidden="true"></canvas><figcaption data-i18n="prof.back"></figcaption></figure>
+            </div>
+            <div class="row-gap">
+              <button class="btn" type="button" id="btnSkin" data-i18n="prof.choose"></button>
+              <button class="btn ghost" type="button" id="btnSkinClear" data-i18n="prof.remove"></button>
+            </div>
+            <p class="note" id="skinNote"></p>
+          </div>
+          <div class="profile-side">
+            <form class="panel" id="nameForm">
+              <label class="title" for="nameInput" data-i18n="prof.name"></label>
+              <div class="inline">
+                <input class="text-input" id="nameInput" maxlength="16" spellcheck="false" autocomplete="off" />
+                <button class="btn" type="submit" data-i18n="prof.save"></button>
+              </div>
+              <p class="note" id="nameNote"></p>
+            </form>
+            <div class="panel">
+              <label class="title" data-i18n="prof.uuid"></label>
+              <div class="inline"><span class="uuid" id="uuidLine"></span><button class="btn ghost" type="button" id="btnCopy" data-i18n="prof.copy"></button></div>
+            </div>
+            <div class="facts" id="facts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- პარამეტრები -->
+      <section class="view" id="view-settings">
+        <div class="page-head"><div><h1 data-i18n="nav.settings"></h1></div></div>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="set-panel" id="settings"></div>
+      </section>
+    </main>
+
+    <div class="console-wrap">
+      <div class="console" id="console">
+        <header>
+          <span data-i18n="console.title"></span>
+          <button type="button" id="btnStop" data-i18n="console.stop"></button>
+          <button type="button" id="btnClearLog" data-i18n="console.clear"></button>
+          <button type="button" id="btnCloseLog" data-i18n="console.close"></button>
+        </header>
+        <div class="lines" id="logLines"></div>
       </div>
-
-      <div id="packList"></div>
-    </section>
-
-    <!-- პარამეტრები -->
-    <section class="view" id="view-settings">
-      <p class="eyebrow">კონფიგურაცია</p>
-      <h1>პარამეტრები</h1>
-      <div class="settings" id="settings"></div>
-    </section>
-  </main>
-
-  <footer class="status">
-    <span class="stage" id="stage">მზადაა</span>
-    <div class="bar"><i id="barFill"></i></div>
-    <button class="log-toggle" id="btnLog">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
-      ლოგი
-    </button>
-  </footer>
-</div>
-
-<div class="console" id="console">
-  <header>
-    <span>კონსოლი</span>
-    <button id="btnCloseLog">
-      დახურვა
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    </button>
-    <div class="row-inline">
-      <button id="btnStop">თამაშის შეწყვეტა</button>
-      <button id="btnClearLog">გასუფთავება</button>
     </div>
-  </header>
-  <div class="lines" id="logLines"></div>
+    </div>
+
+    <footer class="status">
+      <div class="status-line">
+        <span class="stage" id="stage"></span>
+        <span class="numbers" id="numbers"></span>
+        <button class="log-toggle" type="button" id="btnLog">&gt;_ <span data-i18n="status.log"></span></button>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+    </footer>
+  </div>
 </div>
 
+<dialog id="createDialog">
+  <form id="createForm" method="dialog">
+    <h2 data-i18n="lib.create"></h2>
+    <label class="field"><span data-i18n="lib.name"></span><input class="text-input" id="newName" maxlength="60" spellcheck="false" autocomplete="off" data-i18n-placeholder="lib.namePlaceholder" /></label>
+    <label class="field"><span data-i18n="play.version"></span><select id="newMc" disabled></select></label>
+    <div class="field"><span data-i18n="lib.loader"></span><div class="loaders" id="newLoaders"></div></div>
+    <p class="note" id="newNote"></p>
+    <div class="dialog-actions">
+      <button class="btn ghost" type="button" id="btnCreateCancel" data-i18n="lib.cancel"></button>
+      <button class="btn" type="submit" id="btnCreateOk" data-i18n="lib.createBtn"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmText"></p>
+  <div class="dialog-actions">
+    <button class="btn ghost" type="button" id="confirmNo" data-i18n="lib.cancel"></button>
+    <button class="btn danger" type="button" id="confirmYes"></button>
+  </div>
+</dialog>
+
+<dialog id="newsDialog">
+  <h2 data-i18n="play.newsTitle"></h2>
+  <ul><li data-i18n="news.1"></li><li data-i18n="news.2"></li><li data-i18n="news.3"></li><li data-i18n="news.4"></li><li data-i18n="news.5"></li></ul>
+  <div class="dialog-actions"><button class="btn" type="button" id="newsClose" data-i18n="news.close"></button></div>
+</dialog>
+
+<script src="i18n.js"></script>
 <script>
+'use strict';
 const R = window.rocket;
 const $ = (id) => document.getElementById(id);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-let LANGUAGE = 'en';
-const I18N = [
-  ['აირჩიე ლოადერი და ვერსია. ყველაფერს დანარჩენს (ბიბლიოთეკები, რესურსები, სწორი Java) ლაუნჩერი თვითონ ჩამოწერს.', 'Choose a Minecraft version and start playing.'],
-  ['ყველაფერი, რაც modpack-files ფოლდერშია. ჩამოწერის შემდეგ პაკი გადადის „მოდპაკებში“, აქ კი განახლების ღილაკი გამოჩნდება.', 'Available modpacks and their updates.'],
-  ['თითოეულს თავისი ფოლდერი, მოდები და სამყაროები აქვს. განახლება saves-ს არ ეხება.', 'Manage your installed modpacks.'],
-  ['შექმნის ფოლდერს modpack-files-ში (files/mods, files/config) და გახსნის მას — ჩააგდე მოდები, შემდეგ დაამატე „რესურსებში“.', 'A modpack folder will be created and opened automatically.'],
-  ['მაგ. Skyblock Extreme', 'e.g. Skyblock Extreme'],
-  ['სწრაფი გაშვება', 'QUICK PLAY'], ['რას ვთამაშობთ დღეს?', 'What are we playing today?'],
-  ['აირჩიე Minecraft-ის ვერსია და გაუშვი თამაში.', 'Choose a Minecraft version and start playing.'],
-  ['გაშვება', 'Launch'], ['რესურსები', 'Resources'], ['მოდპაკები', 'Modpacks'], ['პარამეტრები', 'Settings'],
-  ['ოფლაინ პროფილი', 'Offline profile'], ['პროფილი', 'Profile'], ['სახელი', 'Username'],
-  ['სკინის არჩევა', 'Choose Skin'], ['სკინის მოხსნა', 'Remove skin'], ['სკინი შენახულია', 'Skin saved'],
-  ['ლოადერი', 'Loader'], ['Minecraft ვერსია', 'Minecraft Version'], ['ლოადერის ბილდი', 'Loader Version'],
-  ['ბიბლიოთეკა', 'LIBRARY'], ['ხელმისაწვდომი მოდპაკები და მათი განახლებები.', 'Available modpacks and their updates.'],
-  ['დაინსტალირებული', 'INSTALLED'], ['მართე დაინსტალირებული მოდპაკები.', 'Manage your installed modpacks.'],
-  ['ახალი მოდპაკის სახელი', 'New Modpack Name'], ['ვერსია', 'Version'], ['შექმნა', 'Create'],
-  ['ახალი მოდპაკის საქაღალდე შეიქმნება და ავტომატურად გაიხსნება.', 'A new modpack folder will be created and opened automatically.'],
-  ['კონფიგურაცია', 'CONFIGURATION'], ['ლოგი', 'Log'], ['კონსოლი', 'Console'], ['დახურვა', 'Close'],
-  ['თამაშის შეწყვეტა', 'Stop Game'], ['გასუფთავება', 'Clear'], ['მზადაა', 'Ready'], ['შეჩერდა', 'Stopped'],
-  ['ახალი ვერსია მოიძებნა:', 'New version found:'], ['განახლების შემოწმება…', 'Checking for updates…'],
-  ['ყველაფერი განახლებულია', 'You are up to date'], ['იტვირთება…', 'Downloading…'], ['მზადაა:', 'Ready:'],
-  ['ვერსიები ვერ ჩამოიტვირთა', 'Could not load versions'], ['ინტერნეტი ვერ მოიძებნა', 'No internet connection'],
-  ['Vanilla-ს ბილდი არ სჭირდება', 'Vanilla does not need a loader build'], ['ბილდი ვერ მოიძებნა', 'No loader builds found'],
-  ['ჩააგდე jar ფოლდერში optifine/', 'Add an OptiFine jar to the optifine folder'], ['სია ვერ ჩამოიტვირთა', 'Could not load list'],
-  ['მუშაობს…', 'Working…'], ['მზადება…', 'Preparing…'], ['მოდპაკის მზადება…', 'Preparing modpack…'],
-  ['აქ ჯერ ცარიელია', 'Nothing here yet'], ['დაინსტალირებული მოდპაკები აქ გამოჩნდება.', 'Installed modpacks will appear here.'],
-  ['რესურსებზე გადასვლა', 'Go to Resources'], ['ფოლდერის გახსნა', 'Open Folder'], ['ფოლდერის გახსნა', 'Open folder'],
-  ['ჩამოტვირთვა', 'Install'], ['განახლება', 'Update'], ['დაინსტალირებული', 'Installed'], ['თამაში', 'Play'],
-  ['სამყარო', 'worlds'], ['ფაილი', 'files'], ['წყარო modpack-files-ში აღარ არის, განახლება ვერ მოხდება.', 'Source is missing from modpack-files; updates are unavailable.'],
-  ['აკლია ქვე-ფოლდერი files/', 'Missing files/ folder'], ['ჯერ მოდპაკები არ არის', 'No modpacks yet'],
-  ['modpack-files-ში არსებული პაკები აქ გამოჩნდება.', 'Modpacks in modpack-files will appear here.'], ['მოდპაკის შექმნა', 'Create Modpack'],
-  ['ოპერატიული მეხსიერება', 'Memory (RAM)'], ['მოდპაკს შეუძლია საკუთარი მნიშვნელობა მოითხოვოს modpack.json-ში.', 'Modpacks may define their own memory allocation.'],
-  ['ავტომატურად იწერს სწორ ვერსიას Adoptium-იდან. ხელით მითითება მხოლოდ საჭიროებისას.', 'Automatically downloads the required Java runtime.'],
-  ['ავტომატური (მართავს ლაუნჩერი)', 'Automatic (managed by launcher)'], ['არჩევა', 'Browse'], ['გასუფთავება', 'Clear'],
-  ['დამატებითი JVM არგუმენტები', 'Additional JVM Arguments'], ['ცარიელი დატოვე, თუ არ იცი რას აკეთებ.', 'Leave empty unless you know what you are changing.'],
-  ['ფანჯრის ზომა', 'Window Size'], ['0 = მინეკრაფტის ნაგულისხმევი.', '0 = Minecraft default.'],
-  ['სნეპშოტების ჩვენება', 'Show Snapshots'], ['ვერსიების სიაში დაემატება არასტაბილური ბილდები.', 'Include snapshot versions in version lists.'],
-  ['ლაუნჩერი ღია დარჩეს', 'Keep Launcher Open'], ['გამორთვისას თამაშის გაშვებისას ლაუნჩერი დაიმალება.', 'When disabled, the launcher hides while the game is running.'],
-  ['მონაცემები', 'Data'], ['OptiFine jar-ები', 'OptiFine JARs'], ['გახსნა', 'Open'],
-  ['ენა', 'Language'], ['აირჩიე ინტერფეისის ენა.', 'Choose the interface language.'],
-  ['პერსონალიზაცია', 'Personalization'], ['თემები', 'Themes'], ['მალე დაემატება', 'Coming Soon'],
-  ['საცავი', 'Storage'],
-  ['თემების არჩევა მომავალ განახლებაში დაემატება.', 'Appearance themes will be available in a future update.'],
-  ['ინგლისური', 'English'], ['ქართული', 'Georgian'], ['ჯერ აირჩიე Minecraft-ის ვერსია', 'Choose Minecraft version first'],
-  ['წაშლა (სამყაროები შეინახება)', 'Delete (worlds will be kept)'], ['დააჭირე გადასატვირთად', 'Click to restart'],
-  ['ვერსიები იტვირთება…', 'Loading versions…'], ['აირჩიე Loader-ის ვერსია', 'Choose loader version'],
-  ['Vanilla-ს Loader-ის ვერსია არ სჭირდება', 'Vanilla has no loader version'],
-  ['აირჩიე Loader', 'Select a loader'], ['ასეთი სახელის მოდპაკი უკვე არსებობს.', 'This modpack name already exists.'],
-  ['სახელის მითითება სავალდებულოა.', 'A name is required.'], ['იქმნება…', 'Creating…'],
-  ['ვერ შეიქმნა:', 'Could not create:'], ['შეიქმნა', 'created'], ['სამყარო', 'world'],
-  ['ბოლოს ', 'Last played '], ['არ თამაშობდი', 'Never played'], ['ხელმისაწვდომია', 'available'],
-  ['წავშალოთ', 'Delete'], ['სამყაროები გადავა saved-worlds ფოლდერში.', 'Worlds will be moved to saved-worlds.'],
-  ['სამყაროები აქ გადავიდა:', 'Worlds moved to:'], ['ფოლდერში აღარ არის', 'is no longer in the folder'],
-  ['განახლება ახლავე', 'Restart now'], ['მოგვიანებით', 'Later'], ['განახლება მზადაა', 'Update ready'],
-  ['გადატვირთვის შემდეგ ახალ ვერსიაზე გადახვალთ ავტომატურად.', 'The new version will be installed after restarting.'],
-  ['ჩემი პაკი', 'My pack'], ['აღწერა', 'Description'], ['უცნობი', 'Unknown'],
-  ['ზოგადი', 'General'], ['თამაში', 'Game'], ['Minecraft-ის ვერსია', 'Minecraft version'],
-  ['ლოადერის ვერსია', 'Loader version'], ['OptiFine ბილდი', 'OptiFine build'],
-  ['დამატებითი JVM არგუმენტები', 'Additional JVM Arguments'], ['სწრაფი გაშვება', 'QUICK PLAY'],
-  ['ინტერფეისის ენა', 'Interface Language'], ['თემების არჩევა მომავალ განახლებაში დაემატება.', 'Theme selection will be added in a future update.'],
-  ['ვერსიების სია ვერ ჩაიტვირთა', 'Could not load the version list'], ['სახელი აუცილებელია', 'A name is required'],
-  ['აირჩიე Minecraft-ის და Loader-ის ვერსია.', 'Choose a Minecraft and loader version.'],
-  ['მოდპაკი დაინსტალირდა', 'Modpack installed'], ['განახლდა', 'Updated'], ['ფაილი', 'file'], ['ფაილები', 'files'],
-  ['გამორთვისას თამაშის გაშვებისას ლაუნჩერი დაიმალება.', 'When disabled, the launcher hides while the game is running.'],
-  ['ლოგი ცარიელია. გაუშვი თამაში.', 'The log is empty. Launch a game to see output.'],
-  ['განახლების შემოწმება ვერ მოხერხდა', 'Could not check for updates'],
-  ['ვერსია', 'version'], ['არასწორი URL', 'Invalid URL'], ['ვერ მოიძებნა', 'was not found'],
-  ['მოიძებნა', 'found'], ['მზადება', 'Preparing'], ['მოწმდება', 'Checking'], ['დახურულია', 'closed'],
-  ['რას ვთამაშობთ დღეს?', 'What are we playing today?'], ['აირჩიე java', 'Choose Java'],
-  ['კონფიგი ვერ ჩაიტვირთა:', 'Could not load configuration:'], ['მოდპაკი დაინსტალირებული არ არის', 'Modpack is not installed'],
-  ['განახლდა:', 'Updated:'], ['ფაილი, წაიშალა:', 'files changed, removed:'], ['მოდპაკი დაინსტალირდა', 'Modpack installed'],
-  ['ახალი ვერსია', 'New version'], ['ჩამოიტვირთა', 'downloaded'], ['ფონურად', 'in the background'],
-  ['ახალი ვერსია v', 'New version v'], ['— იტვირთება ფონურად', '— downloading in the background'],
-  ['განახლების შემოწმება ვერ მოხერხდა', 'Could not check for updates'],
-  ['OptiFine ვერსია ვერ შეიქმნა', 'Could not create the OptiFine version'],
-  ['OptiFine jar ვერ მოიძებნა.', 'OptiFine JAR was not found.'],
-  ['OptiFine installer გაშვებულია (დაადასტურე ფანჯარაში)', 'OptiFine installer is running (confirm in its window)'],
-  ['NeoForge ვერსია ვერ შეიქმნა. სცადე სხვა ბილდი.', 'Could not create the NeoForge version. Try another build.'],
-  ['Forge ვერსია ვერ შეიქმნა. სცადე სხვა ბილდი.', 'Could not create the Forge version. Try another build.'],
-  ['თამაში ჩავარდა, კოდი', 'Game failed with exit code'], ['ჩახედე ლოგს.', 'Check the log.'],
-  ['თამაში დაიხურა', 'Game closed'], ['თამაში გაშვებულია', 'Game is running'],
-  ['ბიბლიოთეკები', 'Libraries'], ['რესურსები', 'Resources'], ['Java', 'Java'],
-  ['ვერსია', 'version'], ['ამოშლა', 'Extracting'], ['ჩამოტვირთვა', 'Downloading'],
-  ['Fabric-ის პროფილის მოტანა', 'Fetching Fabric profile'], ['ინსტალაცია', 'Installing'],
-  ['Java ', 'Java '], ['ვერ დაინსტალირდა', 'could not be installed'], ['ვერ მოიძებნა Mojang-ის მანიფესტში', 'was not found in the Mojang manifest'],
-  ['ვერსიის ფაილი დაზიანებულია:', 'Version file is corrupted:'], ['OptiFine jar', 'OptiFine JAR'],
-  ['დაზიანებული zip არქივი', 'Invalid ZIP archive'], ['არასწორი URL:', 'Invalid URL:'],
-  ['ზედმეტად ბევრი გადამისამართება:', 'Too many redirects:'], ['დროის ამოწურვა:', 'Request timed out:'],
-  ['დაზიანებული ჩანაწერი:', 'Corrupt archive entry:'], ['უცნობი შეცდომა', 'Unknown error'],
-  ['ფაილები ', 'Files '], ['შედარება ', 'Comparing '], ['ბიბლიოთეკები ', 'Libraries '], ['რესურსები ', 'Assets '],
-  ['offline uuid:', 'offline uuid:'], ['წყარო modpack-files-ში აღარ არის, განახლება ვერ მოხდება.', 'Source is missing from modpack-files; updates are unavailable.'],
-  ['მსოფლიო', 'world'], ['სამყაროები', 'worlds'], ['სწრაფი', 'Quick'], ['ვერსიების სია', 'Version list'],
-  ['მოქმედება', 'Action'], ['ინტერფეისის ენა', 'Interface Language'],
-  ['ბიბლიოთეკა', 'Library'], ['დაინსტალირებული', 'Installed'], ['პროფილი', 'Profile'],
-  ['სახელი', 'Name'], ['ახალი მოდპაკის სახელი', 'New Modpack Name'], ['Minecraft ვერსია', 'Minecraft Version'],
-  ['ლოადერის ბილდი', 'Loader Build'], ['სკინის არჩევა', 'Choose Skin'], ['სკინის მოხსნა', 'Remove Skin'],
-  ['ფოლდერის გახსნა', 'Open Folder'], ['მონაცემები', 'Data'], ['რესურსებზე გადასვლა', 'Go to Resources'],
-  ['აქ ჯერ ცარიელია', 'Nothing here yet'], ['ჯერ მოდპაკები არ არის', 'No modpacks yet'],
-  ['მოდპაკის შექმნა', 'Create Modpack'], ['ახალი მოდპაკის საქაღალდე შეიქმნება და ავტომატურად გაიხსნება.', 'A new modpack folder will be created and opened automatically.'],
-  ['modpack-files-ში არსებული პაკები აქ გამოჩნდება.', 'Modpacks in modpack-files will appear here.'],
-  ['ხელმისაწვდომი მოდპაკები და მათი განახლებები.', 'Available modpacks and their updates.'],
-  ['მართე დაინსტალირებული მოდპაკები.', 'Manage your installed modpacks.'],
-  ['კონფიგურაცია', 'Configuration'], ['ლოადერის ვერსია', 'Loader Version'],
-  ['თამაშის შეწყვეტა', 'Stop Game'], ['გახსნა', 'Open'], ['შექმნა', 'Create'], ['მზადაა', 'Ready'],
-  ['იტვირთება…', 'Loading…'], ['არ თამაშობდი', 'Never played'], ['ბოლოს ', 'Last played '],
-  ['სამყარო', 'world'], ['ფაილი', 'file'], ['ფაილები', 'files'], ['ხელმისაწვდომია', 'available'],
-  ['წყარო modpack-files-ში აღარ არის, განახლება ვერ მოხდება.', 'Source is missing from modpack-files; updates are unavailable.'],
-  ['აკლია ქვე-ფოლდერი files/', 'Missing files/ folder'], ['მოდპაკი დაინსტალირებული არ არის', 'Modpack is not installed'],
-  ['განახლდა:', 'Updated:'], ['მოდპაკი დაინსტალირდა', 'Modpack installed'], ['განახლების შემოწმება ვერ მოხერხდა', 'Could not check for updates'],
-  ['კონფიგი ვერ ჩაიტვირთა:', 'Could not load configuration:'], ['თამაში დაიხურა', 'Game closed'], ['თამაში გაშვებულია', 'Game is running'],
-  ['თამაში უკვე გაშვებულია', 'A game is already running'], ['ჩახედე ლოგს.', 'Check the log.'],
-  ['შეიქმნა', 'created'], ['მზადება…', 'Preparing…'], ['მუშაობს…', 'Working…'], ['შეჩერდა', 'Stopped'],
-  ['სკინი შენახულია', 'Skin saved'], ['აირჩიე java', 'Choose Java'], ['კონფიგი', 'Configuration'],
-  ['ვერ შეიქმნა:', 'Could not create:'], ['სახელის მითითება სავალდებულოა.', 'A name is required.'],
-  ['არასწორი URL:', 'Invalid URL:'], ['დროის ამოწურვა:', 'Request timed out:'],
-  ['ზედმეტად ბევრი გადამისამართება:', 'Too many redirects:'], ['დაზიანებული zip არქივი', 'Invalid ZIP archive'],
-  ['დაზიანებული ჩანაწერი:', 'Corrupt archive entry:'], ['Java ', 'Java '], ['ვერ დაინსტალირდა', 'could not be installed'],
-];
-I18N.sort((a, b) => Math.max(b[0].length, b[1].length) - Math.max(a[0].length, a[1].length));
-function localizeText(value) {
-  let out = value;
-  for (const pair of I18N) {
-    const from = LANGUAGE === 'ka' ? pair[1] : pair[0];
-    const to = LANGUAGE === 'ka' ? pair[0] : pair[1];
-    if (from && out.includes(from)) out = out.split(from).join(to);
-  }
-  return out;
-}
-function applyLocale(root = document.body) {
-  document.documentElement.lang = LANGUAGE;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    if (!node.parentElement || node.parentElement.closest('script,style,pre,code')) continue;
-    nodes.push(node);
-  }
-  for (const node of nodes) { const next = localizeText(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; }
-  const attrs = ['title', 'placeholder', 'aria-label'];
-  root.querySelectorAll && root.querySelectorAll('*').forEach((node) => attrs.forEach((attr) => {
-    if (node.hasAttribute(attr)) { const value = node.getAttribute(attr); const next = localizeText(value); if (next !== value) node.setAttribute(attr, next); }
-  }));
-  attrs.forEach((attr) => { if (root.nodeType === 1 && root.hasAttribute(attr)) { const value = root.getAttribute(attr); const next = localizeText(value); if (next !== value) root.setAttribute(attr, next); } });
-}
-const localeObserver = new MutationObserver((records) => {
-  for (const record of records) {
-    if (record.type === 'characterData') {
-      const node = record.target;
-      if (node.parentElement && !node.parentElement.closest('script,style,pre,code')) { const next = localizeText(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; }
-    } else {
-      record.addedNodes && record.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.TEXT_NODE) { const next = localizeText(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; }
-        else if (node.nodeType === Node.ELEMENT_NODE && !node.matches('script,style,pre,code')) applyLocale(node);
-      });
-      if (record.type === 'attributes' && record.target && record.attributeName) {
-        const attr = record.attributeName;
-        if (['title', 'placeholder', 'aria-label'].includes(attr)) { const value = record.target.getAttribute(attr) || ''; const next = localizeText(value); if (next !== value) record.target.setAttribute(attr, next); }
-      }
-    }
-  }
-});
-localeObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
-applyLocale(document.body);
-
-const LOADERS = [
-  { id: 'vanilla', label: 'Vanilla' },
-  { id: 'fabric', label: 'Fabric' },
-  { id: 'forge', label: 'Forge' },
-  { id: 'neoforge', label: 'NeoForge' },
-  { id: 'optifine', label: 'OptiFine' },
-];
+const LOADERS = { vanilla: 'Vanilla', fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', optifine: 'OptiFine' };
+const ACCENTS = { violet: 300, blue: 250, green: 155, amber: 65 };
+const ICON = {
+  folder: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
+  trash: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+};
 
 const S = {
-  view: 'play', cfg: null, loader: 'vanilla', mc: '', lv: '',
-  mcList: [], lvList: [], res: [], packs: [], busy: false, skinImg: null,
-  language: 'en', newPackMc: '', newPackLoader: 'vanilla', newPackLoaderVersion: '',
-  newPackVersionsRequest: 0, newPackLoaderVersionsRequest: 0,
+  view: 'play', tab: 'general', cfg: null, skinImg: null, version: '', lastMc: '', working: new Set(),
+  loader: 'vanilla', mc: '', mcList: [], mcRequest: 0, mcFailed: false,
+  res: [], packs: [], busy: false, running: false, update: null,
+  newLoader: 'fabric', newRequest: 0, stage: null,
 };
 
-/* ---------- სკინის რენდერი ---------- */
-const PARTS64 = {
-  head: [8, 8, 8, 8], hat: [40, 8, 8, 8], body: [20, 20, 8, 12],
-  armR: [44, 20, 4, 12], armL: [36, 52, 4, 12], legR: [4, 20, 4, 12], legL: [20, 52, 4, 12],
-};
-function drawSkin(canvas, img) {
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, 16, 32);
-  if (!img) {
-    const body = [['#3f6b52', 4, 0, 8, 8], ['#4f7f61', 4, 8, 8, 12], ['#3f6b52', 0, 8, 4, 12],
-      ['#3f6b52', 12, 8, 4, 12], ['#355b45', 4, 20, 4, 12], ['#355b45', 8, 20, 4, 12]];
-    body.forEach(([c, x, y, w, h]) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); });
-    return;
+/* ---------- ენა ---------- */
+const lang = () => (S.cfg && S.cfg.language === 'ka' ? 'ka' : 'en');
+function t(key, vars) {
+  let out = window.I18N[lang()][key] || window.I18N.en[key] || key;
+  for (const [k, v] of Object.entries(vars || {})) out = out.split('{' + k + '}').join(v);
+  return out;
+}
+/** მთავარი პროცესიდან მოსული ინგლისური ტექსტის თარგმნა. */
+function tr(message) {
+  for (const [re, en, ka] of window.I18N_RUNTIME) {
+    const m = re.exec(message);
+    if (m) return (lang() === 'ka' ? ka : en).replace(/\$(\d)/g, (_, i) => m[i] || '').trim();
   }
-  const legacy = img.height <= 32;
-  const put = (part, dx, dy, mirror = false) => {
-    let [sx, sy, w, h] = PARTS64[part];
-    if (legacy && (part === 'armL' || part === 'legL')) {
-      [sx, sy, w, h] = PARTS64[part === 'armL' ? 'armR' : 'legR'];
-      mirror = true;
-    }
-    if (!mirror) return ctx.drawImage(img, sx, sy, w, h, dx, dy, w, h);
-    ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1);
-    ctx.drawImage(img, sx, sy, w, h, 0, 0, w, h); ctx.restore();
-  };
-  put('legR', 4, 20); put('legL', 8, 20, !legacy ? false : true);
-  put('armR', 0, 8); put('armL', 12, 8);
-  put('body', 4, 8); put('head', 4, 0);
-  if (!legacy) put('hat', 4, 0);
+  return message;
 }
-function paintSkins() {
-  drawSkin($('bigSkin'), S.skinImg);
-  drawSkin($('railSkin'), S.skinImg);
+function applyStatic() {
+  document.documentElement.lang = lang();
+  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = t(n.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((n) => { n.placeholder = t(n.dataset.i18nPlaceholder); });
+  $('logLines').dataset.empty = t('console.empty');
 }
-function setSkin(dataUrl) {
-  if (!dataUrl) { S.skinImg = null; paintSkins(); return; }
-  const img = new Image();
-  img.onload = () => { S.skinImg = img; paintSkins(); };
-  img.src = dataUrl;
+function renderAll() {
+  applyStatic();
+  renderPlay();
+  renderStats();
+  renderResources();
+  renderLibrary();
+  renderProfile();
+  renderSettings();
+  renderUpdate();
+  renderStage();
 }
+
+/* ---------- ფორმატირება ---------- */
+function fmtDuration(ms) {
+  const min = Math.floor((ms || 0) / 60000);
+  if (min < 1) return t('time.lessMinute');
+  const h = Math.floor(min / 60);
+  return (h ? `${h} ${t('time.h')} ` : '') + `${min % 60} ${t('time.m')}`;
+}
+function fmtDay(ts) {
+  const d = new Date(ts), now = new Date();
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff === 0) return t('time.today');
+  if (diff === 1) return t('time.yesterday');
+  return d.toLocaleDateString(lang() === 'ka' ? 'ka-GE' : 'en-US', { day: 'numeric', month: 'short' });
+}
+const gb = (mb) => Math.round((mb / 1024) * 10) / 10;
 
 /* ---------- ნავიგაცია ---------- */
-$('nav').addEventListener('click', (e) => {
-  const btn = e.target.closest('.nav-item');
-  if (btn) show(btn.dataset.view);
-});
 function show(view) {
   S.view = view;
-  document.querySelectorAll('.nav-item').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === view)));
+  document.querySelectorAll('[data-view]').forEach((b) => {
+    if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
+  $('main').scrollTop = 0;
+  $('console').classList.remove('on');
+  $('libNotice').hidden = true;
   if (view === 'resources') loadResources();
-  if (view === 'packs') loadPacks();
+  if (view === 'library') loadLibrary();
 }
+document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => show(b.dataset.view); });
 
 /* ---------- სტატუსი და ლოგი ---------- */
-function setStage(text, pct, busy = false) {
-  $('stage').textContent = text;
-  $('stage').classList.toggle('busy', busy);
-  if (pct != null) $('barFill').style.width = Math.round(Math.max(0, Math.min(1, pct)) * 100) + '%';
+/* stage: { key } ჩვენი ტექსტისთვის, ან { raw } მთავარი პროცესიდან მოსულისთვის */
+let idleTimer = null;
+/** მოკლევადიანი შეტყობინების შემდეგ სტატუსი ისევ "მზადაა" ხდება. */
+function idleSoon() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => setStage(null, 0), 5000);
+}
+function setStage(stage, pct, speed) {
+  clearTimeout(idleTimer);
+  S.stage = stage;
+  renderStage();
+  if (pct != null) {
+    S.pct = Math.max(0, Math.min(1, pct));
+    $('barFill').style.width = Math.round(S.pct * 100) + '%';
+  }
+  const parts = [];
+  if (S.pct > 0 && S.pct < 1) parts.push(Math.round(S.pct * 100) + '%');
+  if (speed > 51200) parts.push((speed / 1048576).toFixed(1) + ' MB/s');
+  $('numbers').textContent = parts.join(' · ');
+}
+function renderStage() {
+  const s = S.stage;
+  $('stage').textContent = !s ? t('status.ready') : s.key ? t(s.key) : tr(s.raw);
 }
 function addLog(line) {
   const box = $('logLines');
-  const cls = /error|exception|failed|ჩავარდა/i.test(line) ? 'err' : /warn/i.test(line) ? 'warn' : '';
+  const cls = /error|exception|failed|crash/i.test(line) ? 'err' : /warn/i.test(line) ? 'warn' : '';
   box.appendChild(el(`<div class="${cls}">${esc(line)}</div>`));
   while (box.childElementCount > 900) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
+}
+function fail(message) {
+  $('playError').textContent = tr(message);
+  $('playError').hidden = false;
+  addLog(message);
+  setStage({ raw: message }, 0);
+  $('console').classList.add('on');
 }
 $('btnLog').onclick = () => $('console').classList.toggle('on');
 $('btnCloseLog').onclick = () => $('console').classList.remove('on');
 $('btnClearLog').onclick = () => { $('logLines').innerHTML = ''; };
 $('btnStop').onclick = () => R.stop();
 
-R.on('progress', (p) => {
-  if (p.stage) setStage(p.stage, p.pct, p.pct != null && p.pct < 1);
-  if (p.line) addLog(p.line);
-  if (p.exit !== undefined) { S.busy = false; syncLaunchBtn(); }
-});
-R.on('log', addLog);
-
-/* ---------- ავტომატური განახლების ინდიკატორი ---------- */
-R.on('update', (u) => {
-  const el = $('updateStatus');
-  if (!u || !u.state) return;
-  if (u.state === 'error') {
-    // ჩვეულებრივ მოთამაშეს ტექნიკური შეცდომის ჩვენება არ სჭირდება — უბრალოდ ვმალავთ.
-    el.hidden = true;
-    return;
-  }
-  const labels = {
-    checking: 'განახლების შემოწმება…',
-    latest: 'ყველაფერი განახლებულია',
-    available: `ახალი ვერსია v${u.version} — იტვირთება…`,
-    downloading: `იტვირთება… ${u.percent || 0}%`,
-    ready: `მზადაა: v${u.version} — დააჭირე გადასატვირთად`,
-  };
-  el.hidden = false;
-  el.dataset.state = u.state;
-  el.innerHTML = `<span class="dot"></span><span>${labels[u.state] || u.state}</span>`;
-  el.onclick = u.state === 'ready' ? () => R.installUpdate() : null;
-  if (u.state === 'latest') {
-    setTimeout(() => { if (el.dataset.state === 'latest') el.hidden = true; }, 6000);
-  }
-});
-
-/* ---------- გაშვების პანელი ---------- */
-function renderLoaders() {
-  $('loaders').innerHTML = '';
-  LOADERS.forEach((l) => {
-    const b = el(`<button class="loader-chip" aria-pressed="${l.id === S.loader}">${l.label}</button>`);
-    b.onclick = () => { if (S.loader === l.id) return; S.loader = l.id; renderLoaders(); loadVersions(); };
-    $('loaders').appendChild(b);
+/* ---------- გაშვება ---------- */
+function renderChips(box, current, onPick) {
+  box.innerHTML = '';
+  Object.entries(LOADERS).forEach(([id, label]) => {
+    const b = el(`<button type="button" class="chip" aria-pressed="${id === current}">${label}</button>`);
+    b.onclick = () => { if (id !== current) onPick(id); };
+    box.appendChild(b);
   });
 }
 
-function selectHtml(id, items, current, disabled, placeholder) {
-  if (!items.length) {
-    return el(`<select id="${id}" disabled><option>${esc(placeholder)}</option></select>`);
-  }
-  const sel = el(`<select id="${id}" ${disabled ? 'disabled' : ''}></select>`);
+function renderPlay() {
+  renderChips($('loaders'), S.loader, (id) => { S.loader = id; loadVersions(); });
+  renderLaunch();
+  renderLoaderNote();
+}
+
+function renderLaunch() {
+  const blocked = S.busy || S.running;
+  $('btnLaunch').disabled = blocked || !S.mc;
+  $('launchLabel').textContent = S.running ? t('play.running') : S.busy ? t('play.working') : t('play.launch');
+  $('runDot').classList.toggle('on', S.running);
+  document.querySelectorAll('.pack-play').forEach((b) => { b.disabled = blocked; });
+}
+
+async function renderLoaderNote() {
+  const box = $('loaderNote');
+  const loader = S.loader, mc = S.mc;
+  if (loader === 'vanilla') { box.textContent = t('play.vanilla'); return; }
+  if (loader !== 'optifine') { box.textContent = t('play.autoBuild', { loader: LOADERS[loader] }); return; }
+  let jar = '';
+  try { jar = await R.bestLoader(loader, mc); } catch { /* ქვემოთ გაფრთხილება გამოჩნდება */ }
+  if (loader !== S.loader || mc !== S.mc) return;
+  box.innerHTML = '';
+  if (jar) { box.textContent = t('play.autoBuild', { loader: 'OptiFine' }); return; }
+  box.appendChild(el(`<span>${esc(t('play.optifineMissing', { mc }))}</span>`));
+  const b = el(`<button type="button">${esc(t('play.openFolder'))}</button>`);
+  b.onclick = () => R.openPath('optifine');
+  box.appendChild(b);
+}
+
+function fillSelect(select, items, current) {
+  select.innerHTML = '';
   items.forEach((v) => {
     const o = document.createElement('option');
-    o.value = v; o.textContent = v;
-    if (v === current) o.selected = true;
-    sel.appendChild(o);
+    o.value = v; o.textContent = v; o.selected = v === current;
+    select.appendChild(o);
   });
-  return sel;
+  select.disabled = !items.length;
 }
 
-async function loadVersions(keepMc) {
-  const skeleton = '<div class="skeleton"></div>';
-  $('mcWrap').innerHTML = skeleton;
-  $('lvWrap').innerHTML = skeleton;
-  $('playError').classList.remove('on');
+async function loadVersions() {
+  const request = ++S.mcRequest;
+  const loader = S.loader;
+  const wanted = S.lastMc;
+  $('playError').hidden = true;
+  fillSelect($('mcSelect'), [], '');
+  S.mc = '';
+  renderPlay();
   try {
-    S.mcList = await R.mcVersions(S.loader);
-    if (!keepMc || !S.mcList.includes(S.mc)) S.mc = S.mcList[0] || '';
-    const mcSel = selectHtml('mcSelect', S.mcList, S.mc, false, 'ვერსიები ვერ ჩამოიტვირთა');
-    mcSel.onchange = () => { S.mc = mcSel.value; loadLoaderVersions(); };
-    $('mcWrap').innerHTML = ''; $('mcWrap').appendChild(mcSel);
-    await loadLoaderVersions();
+    const list = await R.mcVersions(loader);
+    if (request !== S.mcRequest) return;
+    S.mcList = list;
+    S.mc = list.includes(wanted) ? wanted : list[0] || '';
+    fillSelect($('mcSelect'), list, S.mc);
   } catch (e) {
-    $('mcWrap').innerHTML = '';
-    $('mcWrap').appendChild(selectHtml('mcSelect', [], '', true, 'ინტერნეტი ვერ მოიძებნა'));
+    if (request !== S.mcRequest) return;
     fail(e.message);
+    $('playError').textContent = t('play.noVersions');
   }
-  syncLaunchBtn();
+  renderPlay();
 }
+$('mcSelect').onchange = () => { S.mc = S.lastMc = $('mcSelect').value; $('playError').hidden = true; renderLaunch(); renderLoaderNote(); };
 
-async function loadLoaderVersions() {
-  $('lvLabel').textContent = S.loader === 'optifine' ? 'OptiFine jar' : 'ლოადერის ბილდი';
-  if (S.loader === 'vanilla') {
-    S.lvList = []; S.lv = '';
-    $('lvWrap').innerHTML = '';
-    $('lvWrap').appendChild(selectHtml('lvSelect', [], '', true, 'Vanilla-ს ბილდი არ სჭირდება'));
-    return syncLaunchBtn();
-  }
-  $('lvWrap').innerHTML = '<div class="skeleton"></div>';
-  try {
-    S.lvList = await R.loaderVersions(S.loader, S.mc);
-    S.lv = S.lvList[0] || '';
-    const empty = S.loader === 'optifine' ? `ჩააგდე jar ფოლდერში optifine/` : 'ბილდი ვერ მოიძებნა';
-    const sel = selectHtml('lvSelect', S.lvList, S.lv, false, empty);
-    sel.onchange = () => { S.lv = sel.value; };
-    $('lvWrap').innerHTML = ''; $('lvWrap').appendChild(sel);
-  } catch (e) {
-    $('lvWrap').innerHTML = '';
-    $('lvWrap').appendChild(selectHtml('lvSelect', [], '', true, 'სია ვერ ჩამოიტვირთა'));
-  }
-  syncLaunchBtn();
-}
-
-function fail(msg) {
-  const box = $('playError');
-  box.textContent = msg;
-  box.classList.add('on');
-  setStage('შეჩერდა', 0);
-}
-
-function syncLaunchBtn() {
-  const ok = Boolean(S.mc) && (S.loader === 'vanilla' || Boolean(S.lv));
-  $('btnLaunch').disabled = S.busy || !ok;
-  $('launchNote').innerHTML = S.busy
-    ? 'მუშაობს…'
-    : `<b>${esc(S.mc || '—')}</b> · ${esc(S.loader)}${S.lv ? ' · <b>' + esc(S.lv) + '</b>' : ''} · RAM <b>${S.cfg ? Math.round(S.cfg.ram / 1024) : 4} GB</b>`;
-}
-
-$('btnLaunch').onclick = async () => {
-  S.busy = true; syncLaunchBtn();
-  $('playError').classList.remove('on');
+async function launch(options) {
+  if (S.busy || S.running) return;
+  S.busy = true;
+  $('playError').hidden = true;
   $('console').classList.add('on');
-  setStage('მზადება…', 0.02, true);
+  renderLaunch();
+  setStage({ key: 'status.preparing' }, 0.02);
   try {
-    await R.launch({ loader: S.loader, mcVersion: S.mc, loaderVersion: S.lv });
+    await R.launch(options);
+    S.running = await R.isRunning();
   } catch (e) {
+    show('play');
     fail(e.message);
-    addLog(e.message);
   }
-  S.busy = false; syncLaunchBtn();
-};
-
-/* ---------- პროფილი ---------- */
-$('nameInput').addEventListener('input', async (e) => {
-  const v = e.target.value.replace(/[^A-Za-z0-9_]/g, '').slice(0, 16);
-  e.target.value = v;
-  $('railName').textContent = v || 'Player';
-  S.cfg.playerName = v || 'Player';
-  await R.setConfig({ playerName: S.cfg.playerName });
-});
-$('btnSkin').onclick = async () => {
-  const res = await R.pickSkin();
-  if (res) { setSkin(res.data); setStage('სკინი შენახულია', 1); }
-};
-$('btnSkinClear').onclick = async () => { await R.clearSkin(); setSkin(null); };
-
-/* ---------- Modpack creation selectors ---------- */
-function setSelectOptions(select, items, selected, placeholder) {
-  select.innerHTML = '';
-  if (!items || !items.length) {
-    const option = document.createElement('option');
-    option.value = '';
-    option.textContent = placeholder;
-    select.appendChild(option);
-    select.disabled = true;
-    return;
-  }
-  select.disabled = false;
-  for (const item of items) {
-    const value = String(item);
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = value;
-    if (value === selected) option.selected = true;
-    select.appendChild(option);
-  }
-  if (!items.includes(selected)) select.value = String(items[0]);
+  S.busy = false;
+  renderLaunch();
+  if (options.packId) loadLibrary();
 }
+$('btnLaunch').onclick = () => launch({ loader: S.loader, mcVersion: S.mc });
 
-async function loadNewPackVersions(keepVersion = true) {
-  const requestId = ++S.newPackVersionsRequest;
-  const mcSelect = $('newPackMcVersion');
-  const loader = $('newPackLoader').value;
-  S.newPackLoader = loader;
-  mcSelect.disabled = true;
-  setSelectOptions(mcSelect, [], '', 'Loading versions…');
-  setSelectOptions($('newPackLoaderVersion'), [], '', loader === 'vanilla' ? 'Vanilla has no loader version' : 'Choose Minecraft version first');
-  try {
-    // Include releases, snapshots and legacy versions. Prefer the latest release as the initial selection.
-    const versions = await R.mcVersions(loader, true);
-    if (requestId !== S.newPackVersionsRequest || loader !== $('newPackLoader').value) return;
-    const latestRelease = versions.find((version) => /^\d+(?:\.\d+)*$/.test(version));
-    const selected = keepVersion && versions.includes(S.newPackMc) ? S.newPackMc : (latestRelease || versions[0] || '');
-    S.newPackMc = selected;
-    setSelectOptions(mcSelect, versions, selected, 'No versions found');
-    await loadNewPackLoaderVersions();
-  } catch (error) {
-    if (requestId !== S.newPackVersionsRequest) return;
-    setSelectOptions(mcSelect, [], '', 'Could not load versions');
-    setSelectOptions($('newPackLoaderVersion'), [], '', 'Could not load versions');
-    addLog(`Modpack version list error: ${error.message}`);
-  }
+/* ---------- სტატისტიკა ---------- */
+function renderStats() {
+  const c = S.cfg;
+  if (!c) return;
+  const last = c.lastSession;
+  $('cardSession').innerHTML = `
+    <small>${esc(t('play.lastSession'))}</small>
+    <strong>${esc(last ? last.label : t('play.never'))}</strong>
+    ${last ? `<span class="sub">${esc(fmtDay(last.at))}${last.durationMs ? ' · ' + esc(fmtDuration(last.durationMs)) : ''}</span>` : ''}
+    ${c.playTimeMs ? `<span class="sub">${esc(t('play.totalTime', { time: fmtDuration(c.playTimeMs) }))}</span>` : ''}`;
+  const total = Math.max(1, gb(c.systemRam));
+  $('cardMemory').innerHTML = `
+    <small>${esc(t('play.memory'))}</small>
+    <strong>${esc(t('play.memoryOf', { used: gb(c.ram), total: Math.round(total) }))}</strong>
+    <span class="meter"><i style="width:${Math.min(100, Math.round((c.ram / c.systemRam) * 100))}%"></i></span>`;
+  $('cardNews').innerHTML = `
+    <small>${esc(t('play.whatsNew'))}</small>
+    <strong>${esc(t('play.newsTitle'))}</strong>
+    <span class="link">${esc(t('play.read'))} ›</span>`;
 }
+$('cardMemory').onclick = () => { S.tab = 'game'; renderSettings(); show('settings'); };
+$('cardNews').onclick = () => $('newsDialog').showModal();
+$('newsClose').onclick = () => $('newsDialog').close();
 
-async function loadNewPackLoaderVersions() {
-  const requestId = ++S.newPackLoaderVersionsRequest;
-  const loader = $('newPackLoader').value;
-  const mc = $('newPackMcVersion').value;
-  S.newPackLoader = loader;
-  S.newPackMc = mc;
-  const select = $('newPackLoaderVersion');
-  $('newPackLoaderVersionLabel').textContent = loader === 'vanilla' ? 'Loader version' : (loader === 'optifine' ? 'OptiFine build' : 'Loader version');
-  if (loader === 'vanilla') {
-    S.newPackLoaderVersion = '';
-    setSelectOptions(select, [], '', 'Vanilla has no loader version');
-    return;
-  }
-  if (!mc) {
-    S.newPackLoaderVersion = '';
-    setSelectOptions(select, [], '', 'Choose Minecraft version first');
-    return;
-  }
-  setSelectOptions(select, [], '', 'Loading versions…');
-  try {
-    const list = await R.loaderVersions(loader, mc);
-    if (requestId !== S.newPackLoaderVersionsRequest || loader !== $('newPackLoader').value || mc !== $('newPackMcVersion').value) return;
-    S.newPackLoaderVersion = list[0] || '';
-    setSelectOptions(select, list, S.newPackLoaderVersion, 'No loader builds found');
-  } catch (error) {
-    if (requestId !== S.newPackLoaderVersionsRequest) return;
-    S.newPackLoaderVersion = '';
-    setSelectOptions(select, [], '', 'Could not load loader versions');
-    addLog(`Loader version list error: ${error.message}`);
-  }
-}
-
-$('newPackLoader').onchange = () => loadNewPackVersions(true);
-$('newPackMcVersion').onchange = () => loadNewPackLoaderVersions();
-$('newPackLoaderVersion').onchange = () => { S.newPackLoaderVersion = $('newPackLoaderVersion').value; };
-
-$('btnNewPack').onclick = async () => {
-  const nameEl = $('newPackName'), hint = $('newPackHint'), btn = $('btnNewPack');
-  const name = nameEl.value.trim();
-  const mcVersion = $('newPackMcVersion').value;
-  const loader = $('newPackLoader').value;
-  const loaderVersion = $('newPackLoaderVersion').value;
-  if (!name) {
-    hint.textContent = 'სახელის მითითება სავალდებულოა.';
-    hint.className = 'new-pack-hint is-error';
-    nameEl.focus();
-    return;
-  }
-  if (!mcVersion || (loader !== 'vanilla' && !loaderVersion)) {
-    hint.textContent = 'Choose a Minecraft and loader version.';
-    hint.className = 'new-pack-hint is-error';
-    return;
-  }
-  const old = btn.textContent;
-  btn.disabled = true; btn.textContent = 'იქმნება…';
-  try {
-    await R.newPack({ name, version: '1.0.0', mcVersion, loader, loaderVersion });
-    hint.textContent = `„${name}“ (${mcVersion} · ${loader}${loaderVersion ? ' ' + loaderVersion : ''}) შეიქმნა.`;
-    hint.className = 'new-pack-hint is-ok';
-    nameEl.value = '';
-    await loadResources();
-  } catch (e) {
-    hint.textContent = 'ვერ შეიქმნა: ' + e.message;
-    hint.className = 'new-pack-hint is-error';
-  }
-  btn.disabled = false; btn.textContent = old;
-};
-
-/* ---------- რესურსები ---------- */
+/* ---------- რესურსები (ავტორის მოდპაკები) ---------- */
 async function loadResources() {
-  const box = $('resList');
-  box.innerHTML = '<div class="list"><div class="row"><div class="skeleton" style="width:64px;height:64px"></div><div><div class="skeleton" style="height:20px;width:40%"></div></div><div></div></div></div>';
-  try {
-    S.res = await R.packsAvailable();
-  } catch (e) { box.innerHTML = ''; return fail(e.message); }
-
-  const badge = $('badgeRes');
-  const updates = S.res.filter((p) => p.updateAvailable).length;
-  badge.hidden = !updates; badge.textContent = updates;
-
-  if (!S.res.length) {
-    box.innerHTML = '';
-    box.appendChild(el(`
-      <div class="empty">
-        <h3>ჯერ მოდპაკები არ არის</h3>
-        <p>modpack-files-ში არსებული პაკები აქ გამოჩნდება.</p>
-        <div class="empty-actions">
-          <button class="btn" onclick="show('packs')">მოდპაკის შექმნა</button>
-          <button class="btn-ghost" id="btnOpenSrc" style="flex:0 0 auto;padding:10px 18px">ფოლდერის გახსნა</button>
-        </div>
-      </div>`));
-    $('btnOpenSrc').onclick = () => R.openPath('modpackFiles');
-    return;
-  }
-
-  const list = el('<div class="list"></div>');
-  S.res.forEach((p) => list.appendChild(resRow(p)));
-  box.innerHTML = ''; box.appendChild(list);
+  try { S.res = await R.packsAvailable(); } catch (e) { return fail(e.message); }
+  renderResources();
 }
 
-function resRow(p) {
-  const initials = esc((p.name || '?').trim().charAt(0).toUpperCase());
-  const row = el(`
-    <div class="row">
-      <div class="thumb">${p.icon ? `<img src="${p.icon}" alt="" />` : initials}</div>
-      <div>
-        <h3>${esc(p.name)}</h3>
-        <p class="meta">
-          <span>v${esc(p.version)}</span><span>${esc(p.author)}</span>
-          <span>${esc(p.mcVersion)} ${esc(p.loader)}</span>
-          <span>${p.fileCount} ფაილი</span><span>${sizeText(p.size)}</span>
-        </p>
-        ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}
-        ${!p.valid ? `<p class="desc" style="color:var(--danger)">აკლია ქვე-ფოლდერი files/</p>` : ''}
-      </div>
-      <div class="row-actions"></div>
-    </div>`);
-  const actions = row.querySelector('.row-actions');
+const NEW_YEAR_TREE = `<svg aria-hidden="true" viewBox="0 0 230 270">
+  <path fill="#ffd75e" d="M108 14h14v12h12v12h-12v12h-14V38H96V26h12z"/>
+  <path fill="#2f9e63" d="M101 50h28v18h-28zM87 68h56v18H87zM101 86h28v18h-28zM73 104h84v18H73zM59 122h112v18H59zM87 140h56v18H87zM59 158h112v18H59zM45 176h140v18H45zM31 194h168v18H31z"/>
+  <path fill="#1f7a4c" d="M101 68h14v18h-14zM87 122h28v18H87zM73 176h28v18H73z"/>
+  <path fill="#e5484d" d="M87 72h12v12H87zM140 126h12v12h-12zM64 180h12v12H64z"/>
+  <path fill="#ffd75e" d="M128 90h12v12h-12zM73 126h12v12H73zM122 162h12v12h-12zM170 196h12v12h-12z"/>
+  <path fill="#6fc3ff" d="M112 108h12v12h-12zM95 162h12v12H95zM140 180h12v12h-12zM52 198h12v12H52z"/>
+  <path fill="#7a4a2a" d="M101 212h28v24h-28z"/>
+  <path fill="#e5484d" d="M36 222h40v30H36zM156 214h36v38h-36z"/>
+  <path fill="#ffd75e" d="M51 222h10v30H51zM169 214h10v38h-10zM156 228h36v8h-36z"/>
+</svg>`;
+const SNOW_DRIFT = '<svg class="drift" aria-hidden="true" viewBox="0 0 400 22" preserveAspectRatio="none"><path fill="#eef5ff" d="M0 8h30V3h34v7h46V6h28v8h52v-4h40v6h58v-5h36v-6h30v5h46v17H0z"/></svg>';
+const LIGHT_COLORS = ['#ff5d5d', '#ffd75e', '#6fe39a', '#6fc3ff', '#d68bff'];
+const lights = () => '<div class="lights" aria-hidden="true">' + Array.from({ length: 22 }, (_, i) =>
+  `<i style="--c:${LIGHT_COLORS[i % LIGHT_COLORS.length]};--d:${(i % 4) * 0.35}s"></i>`).join('') + '</div>';
 
-  if (!p.installed) {
-    const b = el(`<button class="btn"${p.valid ? '' : ' disabled'}>ჩამოტვირთვა</button>`);
-    b.onclick = () => busyAction(b, 'ჩამოტვირთვა', async () => {
-      await R.installPack(p.id);
-      await loadResources(); await loadPacks();
-    });
-    actions.appendChild(b);
-  } else if (p.updateAvailable) {
-    actions.appendChild(el('<span class="pill update dot">განახლება</span>'));
-    const b = el('<button class="btn clay">განახლება</button>');
-    b.onclick = () => busyAction(b, 'განახლება', async () => {
-      const r = await R.updatePack(p.id);
-      addLog(`განახლდა: ${r.changed} ფაილი, წაიშალა: ${r.removed}`);
-      await loadResources(); await loadPacks();
-    });
+function renderResources() {
+  const box = $('resList');
+  box.innerHTML = '';
+  if (!S.res.length) {
+    box.appendChild(el(`<div class="empty"><h3>${esc(t('res.emptyTitle'))}</h3><p>${esc(t('res.emptyText'))}</p></div>`));
+    return;
+  }
+  // საახალწლო და სხვა გამორჩეული პაკები თავში
+  [...S.res].sort((a, b) => Number(b.theme === 'newyear') - Number(a.theme === 'newyear')).forEach((p) => box.appendChild(featureCard(p)));
+}
+
+const localName = (p) => (lang() === 'ka' && p.nameKa) || p.name;
+const localDesc = (p) => (lang() === 'ka' && p.descriptionKa) || p.description;
+
+function featureCard(p) {
+  const ny = p.theme === 'newyear';
+  const art = ny ? NEW_YEAR_TREE : p.icon ? `<img src="${esc(p.icon)}" alt="" />` : `<b>${esc(p.name.charAt(0).toUpperCase())}</b>`;
+  const card = el(`
+    <article class="feature${ny ? ' newyear' : ''}">
+      ${ny ? '<div class="snow" aria-hidden="true"></div>' + lights() : ''}
+      <div class="feature-art">${art}</div>
+      ${ny ? SNOW_DRIFT : ''}
+      <div class="feature-body">
+        <div class="inline">
+          ${ny ? `<span class="tag">${esc(t('res.newYear'))}</span>` : ''}
+          ${p.comingSoon ? `<span class="tag soon">${esc(t('res.comingSoon'))}</span>` : ''}
+        </div>
+        <h2>${esc(localName(p))}</h2>
+        ${localDesc(p) ? `<p>${esc(localDesc(p))}</p>` : ''}
+        <p class="meta">${esc(LOADERS[p.loader] || p.loader)} · Minecraft ${esc(p.mcVersion)}${p.comingSoon ? '' : ' · v' + esc(p.version) + ' · ' + esc(p.author)}</p>
+        ${!p.valid && !p.comingSoon ? `<p class="note error">${esc(t('res.missingFiles'))}</p>` : ''}
+        <div class="feature-actions"></div>
+      </div>
+    </article>`);
+  const actions = card.querySelector('.feature-actions');
+  if (p.comingSoon) {
+    actions.appendChild(el(`<button type="button" class="btn" disabled>${esc(t('res.comingSoon'))}</button>`));
+  } else if (!p.installed) {
+    const b = el(`<button type="button" class="btn">${esc(t('res.install'))}</button>`);
+    b.disabled = !p.valid;
+    b.onclick = () => busyAction(p.id, b, t('res.installing'), () => R.installPack(p.id));
     actions.appendChild(b);
   } else {
-    actions.appendChild(el('<span class="pill ok dot">დაინსტალირებული</span>'));
-    const b = el('<button class="btn-ghost" style="flex:0 0 auto;padding:10px 16px">თამაში</button>');
-    b.onclick = () => playPack(p.id, b);
-    actions.appendChild(b);
+    const play = el(`<button type="button" class="btn pack-play">${esc(t('play.launch'))}</button>`);
+    play.disabled = S.busy || S.running;
+    play.onclick = () => launch({ packId: p.id });
+    actions.appendChild(play);
+    if (p.updateAvailable) {
+      const u = el(`<button type="button" class="btn ghost">${esc(t('res.update'))}</button>`);
+      u.onclick = () => busyAction(p.id, u, t('res.updating'), () => R.updatePack(p.id));
+      actions.appendChild(u);
+    } else {
+      actions.appendChild(el(`<span class="tag ok">${esc(t('res.installed'))}</span>`));
+    }
   }
-  return row;
+  if (S.working.has(p.id)) actions.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  return card;
 }
 
-/* ---------- დაინსტალირებული პაკები ---------- */
-async function loadPacks() {
-  const box = $('packList');
+async function busyAction(id, btn, label, fn) {
+  if (S.working.has(id)) return;
+  S.working.add(id);
+  btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { show('play'); fail(e.message); }
+  S.working.delete(id);
+  await loadResources(); await loadLibrary();
+}
+
+/* ---------- ბიბლიოთეკა ---------- */
+async function loadLibrary() {
   try { S.packs = await R.packsInstalled(); } catch (e) { return fail(e.message); }
-  const badge = $('badgePacks');
-  const upd = S.packs.filter((p) => p.updateAvailable).length;
-  badge.hidden = !upd; badge.textContent = upd;
+  renderLibrary();
+  renderFacts();
+}
+
+/** სახელიდან გენერირებული პატარა პეიზაჟი, რომ ყველა პაკს თავისი ყდა ჰქონდეს. */
+function coverSvg(seed) {
+  let h = 0;
+  for (const ch of String(seed)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  const hue = [150, 200, 250, 300, 345, 40][h % 6];
+  let x = h, path = 'M0 120';
+  for (let i = 0; i < 8; i++) { x = (x * 1103515245 + 12345) >>> 0; path += `V${48 + ((x >>> 16) % 5) * 12}h30`; }
+  return `<svg aria-hidden="true" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice">
+    <rect width="240" height="120" fill="oklch(0.42 0.09 ${hue})"/>
+    <rect x="${150 + (h % 50)}" y="20" width="24" height="24" fill="oklch(0.93 0.06 ${hue})"/>
+    <path fill="oklch(0.27 0.07 ${hue})" d="${path}V120z"/></svg>`;
+}
+
+function renderLibrary() {
+  const box = $('libList');
+  box.innerHTML = '';
+  const updates = S.packs.filter((p) => p.updateAvailable).length;
+  $('badgeLib').hidden = !updates; $('badgeLib').textContent = updates;
 
   if (!S.packs.length) {
-    box.innerHTML = '';
-    box.appendChild(el(`
-      <div class="empty">
-        <h3>აქ ჯერ ცარიელია</h3>
-        <p>დაინსტალირებული მოდპაკები აქ გამოჩნდება.</p>
-        <div class="empty-actions"><button class="btn" onclick="show('resources')">რესურსებზე გადასვლა</button></div>
-      </div>`));
+    const empty = el(`<div class="empty"><h3>${esc(t('lib.emptyTitle'))}</h3><p>${esc(t('lib.emptyText'))}</p><button type="button" class="btn">+ ${esc(t('lib.create'))}</button></div>`);
+    empty.querySelector('button').onclick = openCreate;
+    box.appendChild(empty);
     return;
   }
 
-  const list = el('<div class="list"></div>');
+  const grid = el('<div class="lib-grid"></div>');
   S.packs.forEach((p) => {
-    const initials = esc((p.name || '?').trim().charAt(0).toUpperCase());
-    const row = el(`
-      <div class="row">
-        <div class="thumb">${p.icon ? `<img src="${p.icon}" alt="" />` : initials}</div>
-        <div>
-          <h3>${esc(p.name)} ${p.updateAvailable ? '<span class="pill update dot">v' + esc(p.sourceVersion) + ' ხელმისაწვდომია</span>' : ''}</h3>
-          <p class="meta">
-            <span>v${esc(p.version)}</span><span>${esc(p.mcVersion)} ${esc(p.loader)}${p.loaderVersion ? ' ' + esc(p.loaderVersion) : ''}</span>
-            <span>${p.worlds} სამყარო</span><span>${sizeText(p.size)}</span>
-            <span>${p.lastPlayed ? 'ბოლოს ' + new Date(p.lastPlayed).toLocaleDateString(LANGUAGE === 'ka' ? 'ka-GE' : 'en-US') : 'არ თამაშობდი'}</span>
-          </p>
-          ${p.orphan ? '<p class="desc" style="color:var(--clay)">წყარო modpack-files-ში აღარ არის, განახლება ვერ მოხდება.</p>' : ''}
+    const card = el(`
+      <article class="lib-card">
+        <div class="cover">${p.icon ? `<img src="${esc(p.icon)}" alt="" />` : coverSvg(p.id)}<span class="tag">${esc(t(p.custom ? 'lib.custom' : 'lib.official'))}</span></div>
+        <div class="lib-body">
+          <h3 title="${esc(localName(p))}">${esc(localName(p))}</h3>
+          <p>${esc(LOADERS[p.loader] || p.loader)} · ${esc(p.mcVersion)} · ${esc(t('lib.mods', { n: p.mods }))}</p>
+          <p>${esc(p.lastPlayed ? t('lib.played', { date: fmtDay(p.lastPlayed) }) : t('lib.never'))}</p>
+          ${p.orphan ? `<p class="note">${esc(t('lib.orphan'))}</p>` : ''}
+          <div class="lib-actions">
+            <button type="button" class="btn pack-play">${esc(t('play.launch'))}</button>
+            <button type="button" class="icon-btn folder" title="${esc(t('lib.folder'))}" aria-label="${esc(t('lib.folder'))}">${ICON.folder}</button>
+            <button type="button" class="icon-btn danger" title="${esc(t('lib.delete'))}" aria-label="${esc(t('lib.delete'))}">${ICON.trash}</button>
+          </div>
         </div>
-        <div class="row-actions"></div>
-      </div>`);
-    const actions = row.querySelector('.row-actions');
-    const play = el('<button class="btn">თამაში</button>');
-    play.onclick = () => playPack(p.id, play);
-    actions.appendChild(play);
+      </article>`);
+    const play = card.querySelector('.pack-play');
+    play.disabled = S.busy || S.running;
+    play.onclick = () => launch({ packId: p.id });
+    card.querySelector('.folder').onclick = () => R.openPath(p.dir);
+    card.querySelector('.danger').onclick = () => removePack(p);
     if (p.updateAvailable) {
-      const u = el('<button class="btn clay">განახლება</button>');
-      u.onclick = () => busyAction(u, 'განახლება', async () => { await R.updatePack(p.id); await loadPacks(); await loadResources(); });
-      actions.appendChild(u);
+      const u = el(`<button type="button" class="btn ghost" style="margin-top:8px">${esc(t('res.update'))}</button>`);
+      u.onclick = () => busyAction(p.id, u, t('res.updating'), () => R.updatePack(p.id));
+      card.querySelector('.lib-body').appendChild(u);
     }
-    const folder = el('<button class="icon-btn" title="ფოლდერის გახსნა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></button>');
-    folder.onclick = () => R.openPath(p.dir);
-    actions.appendChild(folder);
-    const del = el('<button class="icon-btn danger" title="წაშლა (სამყაროები შეინახება)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>');
-    del.onclick = async () => {
-      if (!confirm(`წავშალოთ "${p.name}"? სამყაროები გადავა saved-worlds ფოლდერში.`)) return;
-      const r = await R.removePack(p.id);
-      if (r.worldsMovedTo) addLog('სამყაროები აქ გადავიდა: ' + r.worldsMovedTo);
-      await loadPacks(); await loadResources();
-    };
-    actions.appendChild(del);
-    list.appendChild(row);
+    grid.appendChild(card);
   });
-  box.innerHTML = ''; box.appendChild(list);
+  const tile = el(`<button type="button" class="new-tile"><b>+</b>${esc(t('lib.create'))}</button>`);
+  tile.onclick = openCreate;
+  grid.appendChild(tile);
+  box.appendChild(grid);
 }
 
-async function playPack(id, btn) {
-  S.busy = true; syncLaunchBtn();
-  $('console').classList.add('on');
-  const old = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = 'იტვირთება…'; }
-  setStage('მოდპაკის მზადება…', 0.02, true);
-  try { await R.launch({ packId: id }); }
-  catch (e) { fail(e.message); addLog(e.message); }
-  if (btn) { btn.disabled = false; btn.textContent = old; }
-  S.busy = false; syncLaunchBtn();
-  loadPacks();
+function confirmBox(title, text, okLabel) {
+  const d = $('confirmDialog');
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirmYes').textContent = okLabel;
+  d.returnValue = '';
+  d.showModal();
+  return new Promise((resolve) => {
+    d.onclose = () => resolve(d.returnValue === 'yes');
+  });
+}
+$('confirmNo').onclick = () => $('confirmDialog').close('no');
+$('confirmYes').onclick = () => $('confirmDialog').close('yes');
+
+async function removePack(p) {
+  if (S.busy || S.running) return;
+  if (!(await confirmBox(t('lib.deleteTitle', { name: localName(p) }), t('lib.deleteText'), t('lib.delete')))) return;
+  try {
+    const r = await R.removePack(p.id);
+    if (r.worldsMovedTo) addLog(t('lib.worldsMoved', { path: r.worldsMovedTo }));
+  } catch (e) { show('play'); fail(e.message); }
+  await loadLibrary(); await loadResources();
 }
 
-async function busyAction(btn, label, fn) {
-  const old = btn.textContent;
-  btn.disabled = true; btn.textContent = label + '…';
-  try { await fn(); } catch (e) { fail(e.message); addLog(e.message); }
-  btn.disabled = false; btn.textContent = old;
+/* ---------- მოდპაკის შექმნა ---------- */
+async function loadNewVersions() {
+  const request = ++S.newRequest;
+  const select = $('newMc');
+  const wanted = select.value;
+  fillSelect(select, [], '');
+  renderChips($('newLoaders'), S.newLoader, (id) => { S.newLoader = id; loadNewVersions(); });
+  $('btnCreateOk').disabled = true;
+  try {
+    const list = await R.mcVersions(S.newLoader);
+    if (request !== S.newRequest) return;
+    fillSelect(select, list, list.includes(wanted) ? wanted : list[0]);
+    $('btnCreateOk').disabled = !list.length;
+  } catch (e) {
+    if (request !== S.newRequest) return;
+    $('newNote').textContent = t('play.noVersions');
+    $('newNote').className = 'note error';
+  }
 }
+function openCreate() {
+  $('newName').value = '';
+  $('newNote').textContent = '';
+  $('createDialog').showModal();
+  loadNewVersions();
+}
+$('btnCreate').onclick = openCreate;
+$('btnCreateCancel').onclick = () => $('createDialog').close();
+$('createForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('newName').value.trim();
+  const note = $('newNote');
+  note.className = 'note error';
+  if (!name) { note.textContent = t('lib.nameRequired'); $('newName').focus(); return; }
+  const btn = $('btnCreateOk');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = t('lib.creating');
+  try {
+    await R.createPack({ name, mcVersion: $('newMc').value, loader: S.newLoader });
+    $('createDialog').close();
+    await loadLibrary();
+    $('libNotice').textContent = t('lib.created', { name });
+    $('libNotice').hidden = false;
+  } catch (error) {
+    note.textContent = tr(error.message);
+  }
+  btn.disabled = false; btn.textContent = t('lib.createBtn');
+});
 
-const sizeText = (b) => {
-  if (!b) return '0 MB';
-  const u = ['B', 'KB', 'MB', 'GB']; let i = 0, n = b;
-  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
-  return `${n < 10 && i > 1 ? n.toFixed(1) : Math.round(n)} ${u[i]}`;
+/* ---------- პროფილი და სკინი ---------- */
+/* [x, y, სიგანე, სიმაღლე] 64×64 სკინის ატლასში. base = კანი, over = ზედა ფენა (ქუდი, ქურთუკი…) */
+const SKIN = {
+  front: {
+    head: { base: [8, 8], over: [40, 8] }, body: { base: [20, 20], over: [20, 36] },
+    armR: { base: [44, 20], over: [44, 36] }, armL: { base: [36, 52], over: [52, 52] },
+    legR: { base: [4, 20], over: [4, 36] }, legL: { base: [20, 52], over: [4, 52] },
+  },
+  back: {
+    head: { base: [24, 8], over: [56, 8] }, body: { base: [32, 20], over: [32, 36] },
+    armR: { base: [52, 20], over: [52, 36] }, armL: { base: [44, 52], over: [60, 52] },
+    legR: { base: [12, 20], over: [12, 36] }, legL: { base: [28, 52], over: [12, 52] },
+  },
+};
+const SIZE = { head: [8, 8], body: [8, 12], armR: [4, 12], armL: [4, 12], legR: [4, 12], legL: [4, 12] };
+const PLACE = {
+  front: { head: [4, 0], body: [4, 8], armR: [0, 8], armL: [12, 8], legR: [4, 20], legL: [8, 20] },
+  back: { head: [4, 0], body: [4, 8], armR: [12, 8], armL: [0, 8], legR: [8, 20], legL: [4, 20] },
 };
 
-/* ---------- პარამეტრები ---------- */
-function renderSettings() {
-  const c = S.cfg;
-  const box = $('settings');
-  box.innerHTML = '';
+/** დროებითი ფიგურა, სანამ სკინი არჩეული არ არის. */
+function placeholder(side) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 32;
+  const x = c.getContext('2d');
+  const hue = ACCENTS[S.cfg && S.cfg.accent] || 300;
+  const rect = (color, ...r) => { x.fillStyle = color; x.fillRect(...r); };
+  rect('#d9a57e', 4, 0, 8, 8);
+  rect('#4a2f27', 4, 0, 8, side === 'back' ? 7 : 2);
+  if (side === 'front') {
+    rect('#4a2f27', 4, 2, 1, 3); rect('#4a2f27', 11, 2, 1, 2);
+    rect('#2b2440', 6, 4, 1, 1); rect('#2b2440', 9, 4, 1, 1); rect('#a8664f', 7, 6, 2, 1);
+  }
+  rect(`oklch(0.62 0.15 ${hue})`, 4, 8, 8, 12);
+  rect(`oklch(0.52 0.15 ${hue})`, 0, 8, 4, 10); rect(`oklch(0.52 0.15 ${hue})`, 12, 8, 4, 10);
+  rect('#d9a57e', 0, 18, 4, 2); rect('#d9a57e', 12, 18, 4, 2);
+  if (side === 'front') { rect(`oklch(0.82 0.10 ${hue})`, 7, 8, 1, 5); rect(`oklch(0.82 0.10 ${hue})`, 9, 8, 1, 5); }
+  rect('#30355c', 4, 20, 4, 10); rect('#262a4a', 8, 20, 4, 10);
+  rect('#e9e6f2', 4, 30, 8, 2);
+  return c;
+}
 
-  const generalTitle = el('<h2 class="settings-section-title">General</h2>');
-  box.appendChild(generalTitle);
-  box.appendChild(setRow('Language', null, () => {
-    const select = el(`<select id="languageSelect"><option value="en">English</option><option value="ka">ქართული</option></select>`);
-    select.value = c.language || 'en';
-    select.onchange = async () => {
-      c.language = select.value;
-      S.language = select.value;
-      await R.setConfig({ language: c.language });
-      LANGUAGE = c.language;
-      applyLocale(document.body);
-      renderSettings();
-    };
-    return select;
-  }));
-
-  const appearanceTitle = el('<h2 class="settings-section-title">Personalization</h2>');
-  box.appendChild(appearanceTitle);
-  box.appendChild(setRow('Themes', 'Appearance themes will be available in a future update.', () => {
-    return el('<span class="coming-soon">Coming Soon</span>');
-  }));
-
-  const gameTitle = el('<h2 class="settings-section-title">Game</h2>');
-  box.appendChild(gameTitle);
-  box.appendChild(setRow('ოპერატიული მეხსიერება', 'მოდპაკს შეუძლია საკუთარი მნიშვნელობა მოითხოვოს modpack.json-ში.', () => {
-    const wrap = el('<div class="row-inline"></div>');
-    const range = el(`<input type="range" min="1024" max="32768" step="512" value="${c.ram}" />`);
-    const out = el(`<span class="ram-value">${(c.ram / 1024).toFixed(1)} GB</span>`);
-    range.oninput = () => { out.textContent = (range.value / 1024).toFixed(1) + ' GB'; };
-    range.onchange = async () => { c.ram = Number(range.value); await R.setConfig({ ram: c.ram }); syncLaunchBtn(); };
-    wrap.append(range, out);
-    return wrap;
-  }));
-
-  box.appendChild(setRow('Java', 'ავტომატურად იწერს სწორ ვერსიას Adoptium-იდან. ხელით მითითება მხოლოდ საჭიროებისას.', () => {
-    const wrap = el('<div class="row-inline"></div>');
-    const p = el(`<span class="path" style="flex:1">${esc(c.javaPath || 'ავტომატური (მართავს ლაუნჩერი)')}</span>`);
-    const pick = el('<button class="btn-ghost" style="flex:0 0 auto">არჩევა</button>');
-    pick.onclick = async () => { const r = await R.pickJava(); if (r) { c.javaPath = r; renderSettings(); } };
-    const clear = el('<button class="icon-btn" title="გასუფთავება">×</button>');
-    clear.onclick = async () => { c.javaPath = ''; await R.setConfig({ javaPath: '' }); renderSettings(); };
-    wrap.append(p, pick, clear);
-    return wrap;
-  }));
-
-  box.appendChild(setRow('დამატებითი JVM არგუმენტები', 'ცარიელი დატოვე, თუ არ იცი რას აკეთებ.', () => {
-    const i = el(`<input class="text-input" value="${esc(c.extraJvm || '')}" placeholder="-XX:+UseZGC" />`);
-    i.onchange = async () => { c.extraJvm = i.value; await R.setConfig({ extraJvm: c.extraJvm }); };
-    return i;
-  }));
-
-  box.appendChild(setRow('ფანჯრის ზომა', '0 = მინეკრაფტის ნაგულისხმევი.', () => {
-    const wrap = el('<div class="row-inline"></div>');
-    const w = el(`<input class="text-input" style="width:96px" value="${c.width || 0}" />`);
-    const h = el(`<input class="text-input" style="width:96px" value="${c.height || 0}" />`);
-    const save = async () => { c.width = Number(w.value) || 0; c.height = Number(h.value) || 0; await R.setConfig({ width: c.width, height: c.height }); };
-    w.onchange = save; h.onchange = save;
-    wrap.append(w, el('<span style="color:var(--ink-3)">×</span>'), h);
-    return wrap;
-  }));
-
-  box.appendChild(setRow('სნეპშოტების ჩვენება', 'ვერსიების სიაში დაემატება არასტაბილური ბილდები.', () => {
-    const sw = el(`<button class="switch" role="switch" aria-checked="${!!c.snapshots}"></button>`);
-    sw.onclick = async () => {
-      c.snapshots = !c.snapshots; sw.setAttribute('aria-checked', String(c.snapshots));
-      await R.setConfig({ snapshots: c.snapshots }); loadVersions(true);
-    };
-    return sw;
-  }));
-
-  box.appendChild(setRow('ლაუნჩერი ღია დარჩეს', 'გამორთვისას თამაშის გაშვებისას ლაუნჩერი დაიმალება.', () => {
-    const sw = el(`<button class="switch" role="switch" aria-checked="${!!c.keepOpen}"></button>`);
-    sw.onclick = async () => {
-      c.keepOpen = !c.keepOpen; sw.setAttribute('aria-checked', String(c.keepOpen));
-      await R.setConfig({ keepOpen: c.keepOpen });
-    };
-    return sw;
-  }));
-
-  const pathsTitle = el('<h2 class="settings-section-title">Storage</h2>');
-  box.appendChild(pathsTitle);
-  const paths = [
-    ['მონაცემები', c.paths.data, 'data'],
-    ['modpack-files', c.paths.modpackFiles, 'modpackFiles'],
-    ['OptiFine jar-ები', c.paths.optifine, 'optifine'],
-  ];
-  paths.forEach(([label, value, key]) => {
-    box.appendChild(setRow(label, null, () => {
-      const wrap = el('<div class="row-inline"></div>');
-      wrap.append(el(`<span class="path" style="flex:1">${esc(value)}</span>`));
-      const b = el('<button class="btn-ghost" style="flex:0 0 auto">გახსნა</button>');
-      b.onclick = () => R.openPath(key);
-      wrap.append(b);
-      return wrap;
-    }));
+function drawSkin(canvas, side) {
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 32);
+  const img = S.skinImg;
+  if (!img) { ctx.drawImage(placeholder(side), 0, 0); return; }
+  const legacy = img.height <= 32;
+  const put = (part, src, mirror) => {
+    const [dx, dy] = PLACE[side][part];
+    const [w, h] = SIZE[part];
+    if (!mirror) return ctx.drawImage(img, src[0], src[1], w, h, dx, dy, w, h);
+    ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1);
+    ctx.drawImage(img, src[0], src[1], w, h, 0, 0, w, h); ctx.restore();
+  };
+  Object.keys(SIZE).forEach((part) => {
+    // ძველ 64×32 სკინებს მარცხენა კიდურები არ აქვს: მარჯვენას ვირეკლავთ
+    const mirrored = legacy && (part === 'armL' || part === 'legL');
+    const source = mirrored ? (part === 'armL' ? 'armR' : 'legR') : part;
+    put(part, SKIN[side][source].base, mirrored);
+    if (!legacy) put(part, SKIN[side][part].over, false);
+    else if (part === 'head') put(part, SKIN[side].head.over, false);
   });
 }
 
-function setRow(title, hint, control) {
-  const row = el(`<div class="set-row"><div><b>${esc(title)}</b></div></div>`);
-  row.appendChild(control());
-  return row;
+function paintSkins() {
+  drawSkin($('skinFront'), 'front');
+  drawSkin($('skinBack'), 'back');
+  // გვერდით პანელში მხოლოდ თავი ჩანს
+  const full = document.createElement('canvas');
+  full.width = 16; full.height = 32;
+  drawSkin(full, 'front');
+  const head = $('railHead').getContext('2d');
+  head.imageSmoothingEnabled = false;
+  head.clearRect(0, 0, 8, 8);
+  head.drawImage(full, 4, 0, 8, 8, 0, 0, 8, 8);
 }
+function setSkin(dataUrl) {
+  if (!dataUrl) { S.skinImg = null; paintSkins(); renderProfile(); return; }
+  const img = new Image();
+  img.onload = () => { S.skinImg = img; paintSkins(); renderProfile(); };
+  img.src = dataUrl;
+}
+
+function renderProfile() {
+  if (!S.cfg) return;
+  const name = S.cfg.playerName || 'Player';
+  $('railName').textContent = name;
+  if (document.activeElement !== $('nameInput')) $('nameInput').value = name;
+  $('nameNote').textContent = t('prof.nameHint');
+  $('nameNote').className = 'note';
+  $('uuidLine').textContent = S.cfg.uuid || '';
+  $('btnSkinClear').disabled = !S.skinImg;
+  $('skinNote').textContent = (S.skinImg ? '' : t('prof.noSkin') + ' ') + t('prof.skinNote');
+  paintSkins();
+  renderFacts();
+}
+function renderFacts() {
+  if (!S.cfg) return;
+  const fact = (label, value) => `<div><small>${esc(label)}</small><strong title="${esc(value)}">${esc(value)}</strong></div>`;
+  $('facts').innerHTML =
+    fact(t('prof.playTime'), S.cfg.playTimeMs ? fmtDuration(S.cfg.playTimeMs) : '—') +
+    fact(t('prof.lastPlayed'), S.cfg.lastSession ? fmtDay(S.cfg.lastSession.at) : '—') +
+    fact(t('prof.packs'), String(S.packs.length));
+}
+
+$('nameInput').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[^A-Za-z0-9_]/g, '').slice(0, 16); });
+$('nameForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('nameInput').value;
+  const note = $('nameNote');
+  if (name.length < 3) { note.textContent = t('prof.nameInvalid'); note.className = 'note error'; return; }
+  const r = await R.setConfig({ playerName: name });
+  S.cfg.playerName = name;
+  S.cfg.uuid = r.uuid;
+  renderProfile();
+  note.textContent = t('prof.saved'); note.className = 'note ok';
+});
+$('btnCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(S.cfg.uuid); } catch { return; }
+  $('btnCopy').textContent = t('prof.copied');
+  setTimeout(() => { $('btnCopy').textContent = t('prof.copy'); }, 1600);
+};
+$('btnSkin').onclick = async () => {
+  try {
+    const r = await R.pickSkin();
+    if (r) { S.cfg.skinData = r.data; setSkin(r.data); setStage({ key: 'prof.skinSaved' }, 0); idleSoon(); }
+  } catch (e) { $('skinNote').textContent = tr(e.message); }
+};
+$('btnSkinClear').onclick = async () => { await R.clearSkin(); S.cfg.skinData = null; setSkin(null); };
+
+/* ---------- პარამეტრები ---------- */
+function applyLook() {
+  document.documentElement.style.setProperty('--h', ACCENTS[S.cfg.accent] || 300);
+  document.body.classList.toggle('still', S.cfg.animations === false);
+}
+async function save(patch) {
+  Object.assign(S.cfg, patch);
+  await R.setConfig(patch);
+}
+
+function row(title, hint, ...controls) {
+  const node = el(`<div class="set-row"><div><b>${esc(title)}</b>${hint ? `<p>${esc(hint)}</p>` : ''}</div><div class="control"></div></div>`);
+  node.querySelector('.control').append(...controls);
+  return node;
+}
+function toggle(key, label, after) {
+  const b = el(`<button type="button" class="switch" role="switch" aria-checked="${!!S.cfg[key]}" aria-label="${esc(label)}"></button>`);
+  b.onclick = async () => {
+    await save({ [key]: !S.cfg[key] });
+    b.setAttribute('aria-checked', String(!!S.cfg[key]));
+    if (after) after();
+  };
+  return b;
+}
+function button(label, onClick, cls = 'btn ghost') {
+  const b = el(`<button type="button" class="${cls}">${esc(label)}</button>`);
+  b.onclick = () => onClick(b);
+  return b;
+}
+
+const recommendedRam = (systemMb) => Math.max(2, Math.min(6, Math.floor(Math.round(systemMb / 1024) / 2))) * 1024;
+
+const SETTINGS = {
+  general() {
+    const language = el('<div class="segmented"></div>');
+    [['en', 'English'], ['ka', 'ქართული']].forEach(([id, label]) => {
+      const b = el(`<button type="button" aria-pressed="${lang() === id}">${label}</button>`);
+      b.onclick = async () => { await save({ language: id }); renderAll(); };
+      language.appendChild(b);
+    });
+    const swatches = Object.entries(ACCENTS).map(([id, hue]) => {
+      const b = el(`<button type="button" class="swatch" style="--s:${hue}" aria-label="${id}" aria-pressed="${(S.cfg.accent || 'violet') === id}"></button>`);
+      b.onclick = async () => { await save({ accent: id }); applyLook(); paintSkins(); renderSettings(); };
+      return b;
+    });
+    return [
+      row(t('set.language'), t('set.languageHint'), language),
+      row(t('set.accent'), t('set.accentHint'), ...swatches),
+      row(t('set.animations'), t('set.animationsHint'), toggle('animations', t('set.animations'), applyLook)),
+      row(t('set.keepOpen'), t('set.keepOpenHint'), toggle('keepOpen', t('set.keepOpen'))),
+    ];
+  },
+
+  game() {
+    const c = S.cfg;
+    const max = Math.max(2048, Math.floor(c.systemRam / 512) * 512);
+    const range = el(`<input type="range" min="1024" max="${max}" step="512" aria-label="${esc(t('set.memory'))}">`);
+    range.value = c.ram;
+    const out = el(`<span class="mono">${gb(c.ram)} GB</span>`);
+    range.oninput = () => { out.textContent = gb(Number(range.value)) + ' GB'; };
+    range.onchange = async () => { await save({ ram: Number(range.value) }); renderStats(); };
+    const rec = recommendedRam(c.systemRam);
+    const memory = row(t('set.memory'), t('set.memoryHint'), range, out);
+    memory.firstElementChild.appendChild(el(`<p>${esc(t('set.recommended', { gb: gb(rec) }))}</p>`));
+    if (c.ram !== rec) {
+      memory.querySelector('.control').appendChild(button(t('set.apply') + ' ' + gb(rec) + ' GB', async () => { await save({ ram: rec }); renderStats(); renderSettings(); }));
+    }
+
+    const sizes = ['1280x720', '1600x900', '1920x1080'];
+    const current = c.width && c.height ? `${c.width}x${c.height}` : '';
+    const custom = current && !sizes.includes(current);
+    const select = el(`<select aria-label="${esc(t('set.window'))}">
+      <option value="">${esc(t('set.windowDefault'))}</option>
+      ${sizes.map((s) => `<option value="${s}">${s.replace('x', ' × ')}</option>`).join('')}
+      <option value="custom">${esc(t('set.windowCustom'))}</option></select>`);
+    select.value = custom || S.customSize ? 'custom' : current;
+    const w = el(`<input class="text-input" type="number" min="0" style="max-width:110px" aria-label="width">`);
+    const h = el(`<input class="text-input" type="number" min="0" style="max-width:110px" aria-label="height">`);
+    w.value = c.width || ''; h.value = c.height || '';
+    const size = () => save({ width: Math.max(0, parseInt(w.value, 10) || 0), height: Math.max(0, parseInt(h.value, 10) || 0) });
+    w.onchange = size; h.onchange = size;
+    select.onchange = async () => {
+      S.customSize = select.value === 'custom';
+      if (!S.customSize) {
+        const [width, height] = (select.value || '0x0').split('x').map(Number);
+        await save({ width, height });
+      }
+      renderSettings();
+    };
+    const windowControls = custom || S.customSize ? [select, w, h] : [select];
+
+    return [
+      memory,
+      row(t('set.window'), t('set.windowHint'), ...windowControls),
+      row(t('set.fullscreen'), t('set.fullscreenHint'), toggle('fullscreen', t('set.fullscreen'))),
+      row(t('set.snapshots'), t('set.snapshotsHint'), toggle('snapshots', t('set.snapshots'), loadVersions)),
+    ];
+  },
+
+  java() {
+    const path = el(`<span class="path">${esc(S.cfg.javaPath || t('set.javaAuto'))}</span>`);
+    const jvm = el(`<input class="text-input" spellcheck="false" placeholder="-XX:+UseZGC" aria-label="${esc(t('set.jvm'))}">`);
+    jvm.value = S.cfg.extraJvm || '';
+    jvm.onchange = () => save({ extraJvm: jvm.value });
+    const controls = [path, button(t('set.browse'), async () => { const r = await R.pickJava(); if (r) { S.cfg.javaPath = r; renderSettings(); } })];
+    if (S.cfg.javaPath) controls.push(button(t('set.reset'), async () => { await save({ javaPath: '' }); renderSettings(); }));
+    return [
+      row(t('set.javaRuntime'), t('set.javaHint'), ...controls),
+      row(t('set.jvm'), t('set.jvmHint'), jvm),
+    ];
+  },
+
+  storage() {
+    const folder = (label, value, key) => row(label, null, el(`<span class="path">${esc(value)}</span>`), button(t('set.open'), () => R.openPath(key)));
+    const clear = button(t('set.clear'), async (b) => {
+      if (S.busy) return;
+      b.disabled = true;
+      try { await R.clearCache(); b.textContent = t('set.cleared'); } catch (e) { fail(e.message); }
+    });
+    return [
+      folder(t('set.dataFolder'), S.cfg.paths.data, 'data'),
+      folder(t('set.instances'), S.cfg.paths.instances, 'instances'),
+      folder(t('set.packFiles'), S.cfg.paths.modpackFiles, 'modpackFiles'),
+      folder(t('set.optifine'), S.cfg.paths.optifine, 'optifine'),
+      row(t('set.cache'), t('set.cacheHint'), clear),
+    ];
+  },
+
+  about() {
+    const status = el('<span class="note" style="margin:0" id="updateText"></span>');
+    status.textContent = updateLabel();
+    const check = button(t('set.checkUpdates'), async () => {
+      try {
+        const r = await R.checkUpdates();
+        if (!r.supported) status.textContent = t('set.updatesDev');
+      } catch { status.textContent = t('upd.error'); }
+    });
+    return [
+      row(t('set.version'), null, el(`<span class="mono">${esc(S.version)}</span>`)),
+      row(t('set.checkUpdates'), null, status, check),
+      row(t('set.author'), null, el('<span>Gurika Kartvelishvili</span>')),
+      row(t('set.resetAll'), t('set.resetAllHint'), button(t('set.reset'), async () => {
+        if (!(await confirmBox(t('set.resetAll'), t('set.resetConfirm'), t('set.reset')))) return;
+        await R.resetSettings();
+        S.cfg = await R.getConfig();
+        S.customSize = false;
+        applyLook(); renderAll(); loadVersions();
+        setStage({ key: 'set.resetDone' }, 0); idleSoon();
+      })),
+    ];
+  },
+};
+
+function renderSettings() {
+  if (!S.cfg) return;
+  const tabs = $('tabs');
+  tabs.innerHTML = '';
+  Object.keys(SETTINGS).forEach((id) => {
+    const b = el(`<button type="button" role="tab" aria-selected="${S.tab === id}">${esc(t('set.' + id))}</button>`);
+    b.onclick = () => { S.tab = id; renderSettings(); };
+    tabs.appendChild(b);
+  });
+  $('settings').innerHTML = '';
+  $('settings').append(...SETTINGS[S.tab]());
+}
+
+/* ---------- ავტომატური განახლება ---------- */
+function updateLabel() {
+  const u = S.update;
+  if (!u) return '';
+  return t('upd.' + u.state, { v: u.version || '', p: u.percent || 0 });
+}
+function renderUpdate() {
+  const box = $('updateStatus');
+  const u = S.update;
+  // შეცდომა და "განახლებულია" გვერდით პანელს აღარ ავსებს; ჩანს პარამეტრებში
+  box.hidden = !u || u.state === 'error' || u.state === 'latest';
+  if (!box.hidden) {
+    box.dataset.state = u.state;
+    box.innerHTML = `<span class="dot"></span><span>${esc(updateLabel())}</span>`;
+    box.onclick = u.state === 'ready' ? () => R.installUpdate() : null;
+  }
+  if ($('updateText')) $('updateText').textContent = updateLabel();
+}
+
+/* ---------- მოვლენები ---------- */
+R.on('progress', (p) => {
+  if (p.stage) setStage({ raw: p.stage }, p.pct, p.speed);
+  if (p.line) addLog(p.line);
+  if (/^(Modpack installed|Updated \d+ files|Game closed)$/.test(p.stage || '')) idleSoon();
+  if (p.exit !== undefined) { S.running = false; renderLaunch(); }
+});
+R.on('log', addLog);
+R.on('update', (u) => { if (u && u.state) { S.update = u; renderUpdate(); } });
+R.on('session', (s) => {
+  if (!S.cfg) return;
+  Object.assign(S.cfg, s);
+  renderStats(); renderFacts();
+});
 
 /* ---------- სტარტი ---------- */
 (async function init() {
-  paintSkins();
-  R.getVersion().then((v) => {
-    const el = $('brandVersion');
-    if (el) el.textContent = 'Launcher ' + v;
-  }).catch(() => {});
   try {
     S.cfg = await R.getConfig();
-  } catch (e) { return fail('კონფიგი ვერ ჩაიტვირთა: ' + e.message); }
-  S.cfg.language = S.cfg.language || 'en';
-  S.language = S.cfg.language;
-  LANGUAGE = S.language;
-  applyLocale(document.body);
-  $('nameInput').value = S.cfg.playerName || 'Player';
-  $('railName').textContent = S.cfg.playerName || 'Player';
-  $('uuidLine').textContent = 'offline uuid: ' + fakeUuidPreview(S.cfg.playerName || 'Player');
+  } catch (e) { applyStatic(); return fail(e.message); }
+  try { S.version = await R.getVersion(); } catch { S.version = ''; }
+  $('brandVersion').textContent = S.version ? 'v' + S.version : '';
+  S.loader = LOADERS[S.cfg.lastPlay.loader] ? S.cfg.lastPlay.loader : 'vanilla';
+  S.lastMc = S.cfg.lastPlay.mc || '';
+  S.running = await R.isRunning().catch(() => false);
+  applyLook();
+  renderAll();
   if (S.cfg.skinData) setSkin(S.cfg.skinData);
-  S.loader = S.cfg.lastPlay.loader || 'vanilla';
-  S.mc = S.cfg.lastPlay.mc || '';
-  renderLoaders();
-  renderSettings();
-  await loadNewPackVersions(false);
-  await loadVersions(true);
   loadResources();
-  loadPacks();
-  setStage('მზადაა', 0);
+  loadLibrary();
+  loadVersions();
 })();
-
-function fakeUuidPreview(name) {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  const s = h.toString(16).padStart(8, '0');
-  return `${s}-${s.slice(0, 4)}-3${s.slice(1, 4)}-8${s.slice(2, 5)}-${s}${s.slice(0, 4)}`;
-}
 </script>
 </body>
 </html>

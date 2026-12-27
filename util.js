@@ -49,13 +49,13 @@ async function writeJson(f, data) {
 function request(url, redirects = 0) {
   return new Promise((resolve, reject) => {
     let u;
-    try { u = new URL(url); } catch (e) { return reject(new Error('არასწორი URL: ' + url)); }
+    try { u = new URL(url); } catch (e) { return reject(new Error('Invalid URL: ' + url)); }
     const mod = u.protocol === 'http:' ? http : https;
     const req = mod.get(u, { headers: { 'User-Agent': UA, Accept: '*/*' } }, (res) => {
       const loc = res.headers.location;
       if (loc && res.statusCode >= 300 && res.statusCode < 400) {
         res.resume();
-        if (redirects > 8) return reject(new Error('ზედმეტად ბევრი გადამისამართება: ' + url));
+        if (redirects > 8) return reject(new Error('Too many redirects: ' + url));
         return request(new URL(loc, url).toString(), redirects + 1).then(resolve, reject);
       }
       if (res.statusCode !== 200) {
@@ -65,7 +65,7 @@ function request(url, redirects = 0) {
       resolve(res);
     });
     req.on('error', reject);
-    req.setTimeout(60000, () => req.destroy(new Error('დროის ამოწურვა: ' + url)));
+    req.setTimeout(60000, () => req.destroy(new Error('Request timed out: ' + url)));
   });
 }
 
@@ -124,6 +124,9 @@ function sha1File(file) {
 
 /* ---------- ფაილის ჩამოტვირთვა ---------- */
 
+/** სულ ჩამოწერილი ბაიტები, სიჩქარის საჩვენებლად. */
+const net = { bytes: 0 };
+
 /**
  * ჩამოტვირთავს მხოლოდ მაშინ, თუ ფაილი აკლია ან hash არ ემთხვევა.
  * აბრუნებს true-ს, თუ რეალურად ჩამოიტვირთა.
@@ -140,7 +143,7 @@ async function download(url, dest, opts = {}) {
       const res = await request(url);
       await new Promise((resolve, reject) => {
         const out = fs.createWriteStream(tmp);
-        if (opts.onBytes) res.on('data', (c) => opts.onBytes(c.length));
+        res.on('data', (c) => { net.bytes += c.length; if (opts.onBytes) opts.onBytes(c.length); });
         res.on('error', reject);
         out.on('error', reject);
         out.on('finish', resolve);
@@ -334,6 +337,7 @@ function offlineUuid(name) {
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'pack';
 
 module.exports = {
+  net,
   MC_OS, MC_ARCH, ADOPT_OS, ADOPT_ARCH, JAVA_BIN, P, setRoot,
   mkdirp, exists, readJson, writeJson, walk, copyFile, dirSize, humanSize,
   request, fetchBuffer, fetchText, fetchJson, cachedJson, cachedText,
