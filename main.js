@@ -165,6 +165,7 @@ app.whenReady().then(async () => {
     U.mkdirp(P.root()), U.mkdirp(P.instances()), U.mkdirp(P.cache()),
     U.mkdirp(P.optifine()), U.mkdirp(packs.sourceDir()),
   ]);
+  await packs.migrateLegacy();
   createWindow();
   setupAutoUpdater();
 });
@@ -280,6 +281,10 @@ handle('launch', async (opts) => {
     } catch (error) {
       onLog(`Could not prepare the custom skin: ${error.message}`);
     }
+  } else if (['forge', 'neoforge'].includes(launchOpts.loader)
+    && (await fsp.readdir(path.join(launchOpts.gameDir, 'mods')).catch(() => [])).some(isUniversalCsl)) {
+    await ensureCustomSkinLoader(launchOpts.gameDir, launchOpts.mcVersion, launchOpts.loader, onLog)
+      .catch((error) => onLog(`Could not replace CustomSkinLoader: ${error.message}`));
   }
 
   try {
@@ -405,6 +410,9 @@ async function skinDataUrl(file) {
   } catch { return null; }
 }
 
+/** CustomSkinLoader 15+ "Universal" ქრაშავს Forge-ს (split package), ამიტომ კლასიკურ ვერსიას ვირჩევთ. */
+const isUniversalCsl = (name) => /custom.?skin.?loader.*universal.*\.jar$/i.test(String(name));
+
 async function ensureCustomSkinLoader(gameDir, mcVersion, loader, onLog = () => {}) {
   if (!['fabric', 'forge', 'neoforge'].includes(loader)) return false;
   const modsDir = path.join(gameDir, 'mods');
@@ -428,7 +436,10 @@ async function ensureCustomSkinLoader(gameDir, mcVersion, loader, onLog = () => 
     throw error;
   }
 
-  const compatible = Array.isArray(versions) ? versions : [];
+  const all = Array.isArray(versions) ? versions : [];
+  const classic = all.filter((v) => Array.isArray(v.files) && v.files.some((f) => f && typeof f.filename === 'string' && f.filename.toLowerCase().endsWith('.jar') && !isUniversalCsl(f.filename)));
+  // Universal მხოლოდ მაშინ, როცა ამ ვერსიისთვის სხვა არაფერი არსებობს
+  const compatible = classic.length ? classic : all;
   const release = compatible.find((v) => Array.isArray(v.files) && v.files.some((f) => f && f.primary && typeof f.filename === 'string' && f.filename.toLowerCase().endsWith('.jar')))
     || compatible.find((v) => Array.isArray(v.files) && v.files.some((f) => f && typeof f.filename === 'string' && f.filename.toLowerCase().endsWith('.jar')));
   if (!release) {
@@ -446,6 +457,10 @@ async function ensureCustomSkinLoader(gameDir, mcVersion, loader, onLog = () => 
   // Remove stale copies only after the compatible copy is present.
   for (const name of existingJars) {
     if (name !== path.basename(file.filename)) await fsp.rm(path.join(modsDir, name), { force: true }).catch(() => {});
+  }
+  // Universal ვერსიის მიერ ამოღებული ბირთვი აღარ გვჭირდება
+  if (!isUniversalCsl(file.filename)) {
+    await fsp.rm(path.join(gameDir, 'CustomSkinLoader', 'Core'), { recursive: true, force: true }).catch(() => {});
   }
   onLog('CustomSkinLoader is ready.');
   return true;
@@ -479,7 +494,7 @@ async function configureLocalSkin(gameDir, playerName) {
   const rest = loadlist.filter((item) => item && item.name !== 'LocalSkin');
   await U.writeJson(configPath, {
     ...existing,
-    version: existing.version || '15.0.1',
+    version: existing.version || '14.28',
     loadlist: [localLoader, ...rest],
     enableTransparentSkin: existing.enableTransparentSkin !== false,
   });

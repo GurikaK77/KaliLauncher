@@ -77,33 +77,49 @@
   .badge { margin-left: auto; background: var(--accent-hi); color: var(--on-accent); border-radius: 20px; padding: 0 7px; font: 600 11px/18px var(--mono); }
 
   .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+  @property --spin { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
   .profile-card {
-    position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%;
-    padding: 11px; border-radius: 15px; background: var(--sunk); border: 1px solid var(--line);
-    transition: transform 240ms var(--out), border-color 240ms var(--out), box-shadow 240ms var(--out), background 240ms var(--out);
+    position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 11px; border-radius: 16px; background: var(--sunk); border: 1px solid var(--line);
+    transition: transform 280ms var(--out), border-color 200ms var(--out), box-shadow 280ms var(--out);
   }
-  .profile-card::before { /* ჰოვერზე გადამავალი ბზინვა */
-    content: ''; position: absolute; inset: 0; transform: translateX(-110%);
-    background: linear-gradient(105deg, transparent 30%, oklch(0.9 0.08 var(--h) / 0.16) 50%, transparent 70%);
-    transition: transform 650ms var(--out); pointer-events: none;
+  .profile-card::before { /* აქცენტის ფერი იშლება ავატარიდან */
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 15px;
+    background: linear-gradient(115deg, var(--accent-hi), var(--accent));
+    clip-path: circle(0 at 32px 50%); transition: clip-path 460ms var(--out);
   }
+  .profile-card::after { /* მანათობელი ჩარჩო, რომელიც გარს უვლის */
+    content: ''; position: absolute; inset: -5px; border-radius: 21px; padding: 2px; pointer-events: none; opacity: 0;
+    background: conic-gradient(from var(--spin), transparent 0 45%, var(--accent) 62%, white 75%, var(--accent) 86%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    transition: opacity 240ms var(--out);
+  }
+  @keyframes spin-ring { to { --spin: 360deg; } }
   .profile-card:hover, .profile-card:focus-visible {
-    transform: translateY(-3px); border-color: var(--accent); background: var(--surface-2);
-    box-shadow: 0 14px 30px -12px oklch(0.680 0.170 var(--h) / 0.75);
+    transform: scale(1.035); border-color: var(--accent-hi);
+    box-shadow: 0 0 0 1px var(--accent-hi), 0 16px 38px -10px oklch(0.700 0.180 var(--h) / 0.9);
   }
-  .profile-card:hover::before { transform: translateX(110%); }
-  .profile-card:active { transform: translateY(-1px) scale(0.985); }
+  .profile-card:hover::before, .profile-card:focus-visible::before { clip-path: circle(165% at 32px 50%); }
+  .profile-card:hover::after, .profile-card:focus-visible::after { opacity: 1; animation: spin-ring 2.4s linear infinite; }
+  .profile-card:active { transform: scale(0.98); }
   .profile-card[aria-current="page"] { border-color: var(--accent); background: var(--accent-wash); }
-  .head { position: relative; width: 42px; height: 42px; flex: none; }
-  .head canvas { width: 42px; height: 42px; border-radius: 10px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 2px var(--line-strong); transition: box-shadow 240ms var(--out), transform 240ms var(--out); }
-  .profile-card:hover .head canvas { transform: scale(1.07) rotate(-3deg); box-shadow: 0 0 0 2px var(--accent-hi); }
+  .head { position: relative; width: 42px; height: 42px; flex: none; transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .head canvas { width: 42px; height: 42px; border-radius: 10px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 2px var(--line-strong); transition: box-shadow 240ms var(--out); }
   .head i { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-3); border: 2px solid var(--sunk); }
   .head i.on { background: var(--ok); }
-  .pc-text { min-width: 0; flex: 1; }
-  .pc-text b { display: block; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pc-text small { display: block; color: var(--ink-3); font-size: 11px; line-height: 1.35; }
-  .profile-card .chev { width: 16px; height: 16px; color: var(--ink-3); transition: transform 240ms var(--out), color 240ms var(--out); }
-  .profile-card:hover .chev { transform: translateX(3px); color: var(--accent-hi); }
+  .profile-card:hover .head, .profile-card:focus-visible .head { transform: scale(1.2) rotate(-7deg); }
+  .profile-card:hover .head canvas, .profile-card:focus-visible .head canvas { box-shadow: 0 0 0 2px white, 0 10px 18px -6px oklch(0 0 0 / 0.7); }
+  .pc-text { min-width: 0; flex: 1; height: 38px; display: flex; flex-direction: column; justify-content: center; }
+  .pc-text b, .pc-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 280ms var(--out), opacity 220ms var(--out), color 200ms var(--out); }
+  .pc-text b { line-height: 1.25; font-size: 15px; transform: translateY(8px); }
+  .pc-text small { font-size: 11px; font-weight: 700; line-height: 1.35; opacity: 0; transform: translateY(8px); }
+  .profile-card:hover .pc-text b, .profile-card:focus-visible .pc-text b { transform: none; color: var(--on-accent); }
+  .profile-card:hover .pc-text small, .profile-card:focus-visible .pc-text small { opacity: 1; transform: none; color: var(--on-accent); }
+  .pc-go { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); transition: background 240ms var(--out), color 240ms var(--out); }
+  .pc-go svg { width: 14px; height: 14px; }
+  .profile-card:hover .pc-go, .profile-card:focus-visible .pc-go { background: var(--on-accent); color: var(--accent-hi); }
+  @keyframes nudge { 50% { transform: translateX(3px); } }
+  .profile-card:hover .pc-go svg, .profile-card:focus-visible .pc-go svg { animation: nudge 0.9s ease-in-out infinite; }
 
   /* ---------- ძირითადი ---------- */
   .column { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
@@ -268,11 +284,17 @@
   .profile-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
   @media (max-width: 1060px) { .profile-grid { grid-template-columns: minmax(0, 1fr); } }
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
-  .skin-stage { display: flex; justify-content: center; gap: 34px; padding: 26px 10px 18px; border-radius: 14px; background: radial-gradient(ellipse at 50% 100%, var(--accent-wash), var(--sunk) 70%); }
-  .skin-stage figure { margin: 0; text-align: center; }
-  .skin-stage canvas { width: 112px; height: 224px; image-rendering: pixelated; display: block; filter: drop-shadow(0 14px 14px oklch(0 0 0 / 0.55)); transition: transform 300ms var(--out); }
-  .skin-stage figure:hover canvas { transform: translateY(-6px) scale(1.04); }
-  .skin-stage figcaption { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+  .skin-stage { position: relative; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 100%, var(--accent-wash), var(--sunk) 70%); }
+  .skin-3d { height: clamp(300px, 52vh, 390px); }
+  .skin-3d::before { content: ''; position: absolute; left: 50%; bottom: 30px; width: 170px; height: 26px; transform: translateX(-50%); background: radial-gradient(closest-side, oklch(0 0 0 / 0.6), transparent); }
+  #skin3d { position: relative; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #skin3d.drag { cursor: grabbing; }
+  .skin-hint { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font-size: 12px; color: var(--ink-3); pointer-events: none; }
+  .skin-flat { display: flex; justify-content: center; gap: 34px; padding: 26px 10px 18px; }
+  .skin-flat[hidden], .skin-3d[hidden] { display: none; }
+  .skin-flat figure { margin: 0; text-align: center; }
+  .skin-flat canvas { width: 112px; height: 224px; image-rendering: pixelated; display: block; }
+  .skin-flat figcaption { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
   .row-gap { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .row-gap .btn { flex: 1; }
   .note { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
@@ -396,10 +418,10 @@
           <span data-i18n="nav.settings"></span>
         </button>
       </nav>
-      <button class="profile-card" type="button" data-view="profile" id="profileCard" data-i18n-title="profile.open">
+      <button class="profile-card" type="button" data-view="profile" id="profileCard">
         <span class="head"><canvas id="railHead" width="8" height="8" aria-hidden="true"></canvas><i id="runDot"></i></span>
-        <span class="pc-text"><b id="railName">Player</b><small data-i18n="profile.offline"></small></span>
-        <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        <span class="pc-text"><b id="railName">Player</b><small data-i18n="profile.open"></small></span>
+        <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
     </div>
   </aside>
@@ -459,7 +481,11 @@
         <div class="page-head"><div><h1 data-i18n="prof.title"></h1><p class="lede" data-i18n="prof.lede"></p></div></div>
         <div class="profile-grid">
           <div class="panel">
-            <div class="skin-stage">
+            <div class="skin-stage skin-3d" id="skinStage">
+              <canvas id="skin3d" tabindex="0" role="img"></canvas>
+              <div class="skin-hint" data-i18n="prof.rotate"></div>
+            </div>
+            <div class="skin-stage skin-flat" id="skinFlat" hidden>
               <figure><canvas id="skinFront" width="16" height="32" aria-hidden="true"></canvas><figcaption data-i18n="prof.front"></figcaption></figure>
               <figure><canvas id="skinBack" width="16" height="32" aria-hidden="true"></canvas><figcaption data-i18n="prof.back"></figcaption></figure>
             </div>
@@ -551,7 +577,7 @@
 <script src="i18n.js"></script>
 <script>
 'use strict';
-const R = window.rocket;
+const R = window.kali;
 const $ = (id) => document.getElementById(id);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -631,6 +657,7 @@ function show(view) {
   $('main').scrollTop = 0;
   $('console').classList.remove('on');
   $('libNotice').hidden = true;
+  if (view === 'profile' && skinView) skinView.show();
   if (view === 'resources') loadResources();
   if (view === 'library') loadLibrary();
 }
@@ -1047,64 +1074,256 @@ const PLACE = {
   back: { head: [4, 0], body: [4, 8], armR: [12, 8], armL: [0, 8], legR: [8, 20], legL: [4, 20] },
 };
 
-/** დროებითი ფიგურა, სანამ სკინი არჩეული არ არის. */
-function placeholder(side) {
-  const c = document.createElement('canvas');
-  c.width = 16; c.height = 32;
-  const x = c.getContext('2d');
+/* ყველა ხედი (თავი პანელში, 3D მოდელი) ერთი 64×64 ატლასიდან იხატება */
+const newCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+/** დროებითი სკინი, სანამ საკუთარი არჩეული არ არის. */
+function placeholderSkin() {
+  const c = newCanvas(64, 64);
+  const x = c.getContext('2d', { willReadFrequently: true });
   const hue = ACCENTS[S.cfg && S.cfg.accent] || 300;
   const rect = (color, ...r) => { x.fillStyle = color; x.fillRect(...r); };
-  rect('#d9a57e', 4, 0, 8, 8);
-  rect('#4a2f27', 4, 0, 8, side === 'back' ? 7 : 2);
-  if (side === 'front') {
-    rect('#4a2f27', 4, 2, 1, 3); rect('#4a2f27', 11, 2, 1, 2);
-    rect('#2b2440', 6, 4, 1, 1); rect('#2b2440', 9, 4, 1, 1); rect('#a8664f', 7, 6, 2, 1);
-  }
-  rect(`oklch(0.62 0.15 ${hue})`, 4, 8, 8, 12);
-  rect(`oklch(0.52 0.15 ${hue})`, 0, 8, 4, 10); rect(`oklch(0.52 0.15 ${hue})`, 12, 8, 4, 10);
-  rect('#d9a57e', 0, 18, 4, 2); rect('#d9a57e', 12, 18, 4, 2);
-  if (side === 'front') { rect(`oklch(0.82 0.10 ${hue})`, 7, 8, 1, 5); rect(`oklch(0.82 0.10 ${hue})`, 9, 8, 1, 5); }
-  rect('#30355c', 4, 20, 4, 10); rect('#262a4a', 8, 20, 4, 10);
-  rect('#e9e6f2', 4, 30, 8, 2);
+  const box = (color, u, v, w, h, d) => { rect(color, u + d, v, w * 2, d); rect(color, u, v + d, 2 * (w + d), h); };
+  const skin = '#d9a57e', hair = '#4a2f27';
+  box(skin, 0, 0, 8, 8, 8);
+  rect(hair, 8, 0, 8, 8);
+  rect(hair, 0, 8, 8, 3); rect(hair, 16, 8, 8, 3); rect(hair, 8, 8, 8, 2); rect(hair, 24, 8, 8, 7);
+  rect('#f4f1ff', 9, 12, 2, 1); rect('#f4f1ff', 13, 12, 2, 1); rect('#2b2440', 10, 12, 1, 1); rect('#2b2440', 13, 12, 1, 1);
+  rect('#a8664f', 11, 14, 2, 1);
+  const shirt = `oklch(0.62 0.15 ${hue})`, sleeve = `oklch(0.52 0.15 ${hue})`;
+  box(shirt, 16, 16, 8, 12, 4);
+  rect(`oklch(0.82 0.10 ${hue})`, 22, 20, 1, 5); rect(`oklch(0.82 0.10 ${hue})`, 25, 20, 1, 5);
+  [[40, 16], [32, 48]].forEach(([u, v]) => { box(sleeve, u, v, 4, 12, 4); rect(skin, u, v + 14, 16, 2); rect(skin, u + 8, v, 4, 4); });
+  [[0, 16], [16, 48]].forEach(([u, v]) => { box('#30355c', u, v, 4, 12, 4); rect('#e9e6f2', u, v + 14, 16, 2); rect('#e9e6f2', u + 8, v, 4, 4); });
   return c;
 }
 
-function drawSkin(canvas, side) {
+/** მომხმარებლის სკინი 64×64-ად; ძველ 64×32 სკინს მარცხენა კიდურებს მარჯვენიდან ვურეკლავთ. */
+function skinAtlas() {
+  const img = S.skinImg;
+  if (!img) return placeholderSkin();
+  const c = newCanvas(64, 64);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = false;
+  x.drawImage(img, 0, 0);
+  if (img.height <= 32) {
+    const flip = (sx, sy, w, h, dx, dy) => { x.save(); x.translate(dx + w, dy); x.scale(-1, 1); x.drawImage(img, sx, sy, w, h, 0, 0, w, h); x.restore(); };
+    [[0, 16, 16, 48], [40, 16, 32, 48]].forEach(([su, sv, du, dv]) => {
+      flip(su + 4, sv, 4, 4, du + 4, dv); flip(su + 8, sv, 4, 4, du + 8, dv);
+      flip(su, sv + 4, 4, 12, du + 8, dv + 4); flip(su + 4, sv + 4, 4, 12, du + 4, dv + 4);
+      flip(su + 8, sv + 4, 4, 12, du, dv + 4); flip(su + 12, sv + 4, 4, 12, du + 12, dv + 4);
+    });
+    // მთლიანად გაუმჭვირვალე "ქუდი" ძველ სკინებში ცარიელს ნიშნავს
+    const hat = x.getImageData(32, 0, 32, 16).data;
+    let solid = true;
+    for (let i = 3; i < hat.length; i += 4) if (hat[i] < 128) { solid = false; break; }
+    if (solid) x.clearRect(32, 0, 32, 16);
+  }
+  return c;
+}
+
+/** ბრტყელი ხედი: გამოიყენება მხოლოდ თუ WebGL მიუწვდომელია. */
+function drawSkin(canvas, side, atlas) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, 16, 32);
-  const img = S.skinImg;
-  if (!img) { ctx.drawImage(placeholder(side), 0, 0); return; }
-  const legacy = img.height <= 32;
-  const put = (part, src, mirror) => {
+  Object.keys(SIZE).forEach((part) => {
     const [dx, dy] = PLACE[side][part];
     const [w, h] = SIZE[part];
-    if (!mirror) return ctx.drawImage(img, src[0], src[1], w, h, dx, dy, w, h);
-    ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1);
-    ctx.drawImage(img, src[0], src[1], w, h, 0, 0, w, h); ctx.restore();
-  };
-  Object.keys(SIZE).forEach((part) => {
-    // ძველ 64×32 სკინებს მარცხენა კიდურები არ აქვს: მარჯვენას ვირეკლავთ
-    const mirrored = legacy && (part === 'armL' || part === 'legL');
-    const source = mirrored ? (part === 'armL' ? 'armR' : 'legR') : part;
-    put(part, SKIN[side][source].base, mirrored);
-    if (!legacy) put(part, SKIN[side][part].over, false);
-    else if (part === 'head') put(part, SKIN[side].head.over, false);
+    [SKIN[side][part].base, SKIN[side][part].over].forEach(([sx, sy]) => ctx.drawImage(atlas, sx, sy, w, h, dx, dy, w, h));
   });
 }
 
 function paintSkins() {
-  drawSkin($('skinFront'), 'front');
-  drawSkin($('skinBack'), 'back');
+  const atlas = skinAtlas();
+  if (skinView) skinView.setSkin(atlas);
+  else {
+    $('skinStage').hidden = true;
+    $('skinFlat').hidden = false;
+    drawSkin($('skinFront'), 'front', atlas);
+    drawSkin($('skinBack'), 'back', atlas);
+  }
   // გვერდით პანელში მხოლოდ თავი ჩანს
-  const full = document.createElement('canvas');
-  full.width = 16; full.height = 32;
-  drawSkin(full, 'front');
   const head = $('railHead').getContext('2d');
   head.imageSmoothingEnabled = false;
   head.clearRect(0, 0, 8, 8);
-  head.drawImage(full, 4, 0, 8, 8, 0, 0, 8, 8);
+  head.drawImage(atlas, 8, 8, 8, 8, 0, 0, 8, 8);
+  head.drawImage(atlas, 40, 8, 8, 8, 0, 0, 8, 8);
 }
+/* ---------- 3D სკინი (WebGL, ბიბლიოთეკების გარეშე) ---------- */
+const skinView = (() => {
+  const canvas = $('skin3d');
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
+  if (!gl) return null;
+
+  const VS = 'attribute vec3 aPos, aNormal; attribute vec2 aUv; uniform mat4 uMvp, uModel; varying vec2 vUv; varying float vLight;' +
+    'void main() { vec3 n = normalize((uModel * vec4(aNormal, 0.0)).xyz);' +
+    'vLight = 0.66 + 0.36 * max(dot(n, normalize(vec3(-0.35, 0.55, 0.76))), 0.0); vUv = aUv; gl_Position = uMvp * vec4(aPos, 1.0); }';
+  const FS = 'precision mediump float; uniform sampler2D uTex; uniform bool uOver; varying vec2 vUv; varying float vLight;' +
+    'void main() { vec4 c = texture2D(uTex, vUv); if (uOver && c.a < 0.5) discard; gl_FragColor = vec4(c.rgb * vLight, 1.0); }';
+
+  /* მატრიცები (column-major) */
+  const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+  const move = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  const rotX = (a) => [1, 0, 0, 0, 0, Math.cos(a), Math.sin(a), 0, 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 0, 1];
+  const rotY = (a) => [Math.cos(a), 0, -Math.sin(a), 0, 0, 1, 0, 0, Math.sin(a), 0, Math.cos(a), 0, 0, 0, 0, 1];
+  const rotZ = (a) => [Math.cos(a), Math.sin(a), 0, 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const persp = (fov, aspect, near, far) => { const f = 1 / Math.tan(fov / 2); return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]; };
+
+  /* ერთი კუბოიდი Minecraft-ის სკინის განლაგებით */
+  function cuboid(out, [x, y, z], [w, h, d], [u, v], grow) {
+    const x0 = x - grow, x1 = x + w + grow, y0 = y - grow, y1 = y + h + grow, z0 = z - grow, z1 = z + d + grow;
+    const face = (p, n, tx, ty, tw, th) => {
+      const e = 0.02;
+      const uv = [[tx + e, ty + e], [tx + tw - e, ty + e], [tx + e, ty + th - e], [tx + tw - e, ty + th - e]];
+      [0, 2, 1, 1, 2, 3].forEach((i) => out.push(p[i][0], p[i][1], p[i][2], n[0], n[1], n[2], uv[i][0] / 64, uv[i][1] / 64));
+    };
+    face([[x0, y1, z1], [x1, y1, z1], [x0, y0, z1], [x1, y0, z1]], [0, 0, 1], u + d, v + d, w, h);
+    face([[x1, y1, z0], [x0, y1, z0], [x1, y0, z0], [x0, y0, z0]], [0, 0, -1], u + d + w + d, v + d, w, h);
+    face([[x0, y1, z0], [x0, y1, z1], [x0, y0, z0], [x0, y0, z1]], [-1, 0, 0], u, v + d, d, h);
+    face([[x1, y1, z1], [x1, y1, z0], [x1, y0, z1], [x1, y0, z0]], [1, 0, 0], u + d + w, v + d, d, h);
+    face([[x0, y1, z0], [x1, y1, z0], [x0, y1, z1], [x1, y1, z1]], [0, 1, 0], u + d, v, w, d);
+    face([[x0, y0, z1], [x1, y0, z1], [x0, y0, z0], [x1, y0, z0]], [0, -1, 0], u + d + w, v, w, d);
+  }
+
+  let prog, loc, parts = [], atlas = null;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const animated = () => !still.matches && !(S.cfg && S.cfg.animations === false);
+  let yaw = -0.45, pitch = 0.08, spin = 0, raf = 0, drag = null;
+
+  function init() {
+    prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(([type, src]) => {
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+    });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+    loc = {};
+    ['aPos', 'aNormal', 'aUv'].forEach((n) => { loc[n] = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(loc[n]); });
+    ['uMvp', 'uModel', 'uOver'].forEach((n) => { loc[n] = gl.getUniformLocation(prog, n); });
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
+      .forEach(([k, val]) => gl.texParameteri(gl.TEXTURE_2D, k, val));
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0, 0, 0, 0);
+    return true;
+  }
+
+  function build() {
+    // "slim" (Alex) სკინს მკლავები 3 პიქსელი აქვს: ეს არე მათში გამჭვირვალეა
+    const probe = atlas.getContext('2d').getImageData(54, 20, 2, 12).data;
+    let slim = true;
+    for (let i = 3; i < probe.length; i += 4) if (probe[i] !== 0) { slim = false; break; }
+    const a = slim ? 3 : 4;
+    // [სახელი, პოზიცია, ზომა, კანის uv, ზედა ფენის uv, გაზრდა, მობრუნების წერტილი]
+    const model = [
+      ['head', [-4, 24, -4], [8, 8, 8], [0, 0], [32, 0], 0.5, [0, 24, 0]],
+      ['body', [-4, 12, -2], [8, 12, 4], [16, 16], [16, 32], 0.25, [0, 12, 0]],
+      ['armR', [-4 - a, 12, -2], [a, 12, 4], [40, 16], [40, 32], 0.26, [-4 - a / 2, 22, 0]],
+      ['armL', [4, 12, -2], [a, 12, 4], [32, 48], [48, 48], 0.26, [4 + a / 2, 22, 0]],
+      ['legR', [-4, 0, -2], [4, 12, 4], [0, 16], [0, 32], 0.24, [-2, 12, 0]],
+      ['legL', [0, 0, -2], [4, 12, 4], [16, 48], [0, 48], 0.23, [2, 12, 0]],
+    ];
+    parts.forEach((p) => p.layers.forEach((l) => gl.deleteBuffer(l.buffer)));
+    parts = model.map(([name, pos, size, base, over, grow, pivot]) => ({
+      name, pivot,
+      layers: [[base, 0, false], [over, grow, true]].map(([uv, g, isOver]) => {
+        const data = []; cuboid(data, pos, size, uv, g);
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+        return { buffer, isOver };
+      }),
+    }));
+  }
+
+  function upload() {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+    build();
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!atlas || S.view !== 'profile' || document.hidden || !canvas.clientWidth) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const live = animated();
+    if (!drag && live && Math.abs(spin) > 0.001) { yaw += spin; spin *= 0.93; }
+    const time = live ? now / 1000 : 0;
+    const sway = Math.sin(time * 1.7);
+    const pose = {
+      armR: [sway * 0.05, -0.05 - sway * 0.02], armL: [-sway * 0.05, 0.05 + sway * 0.02],
+    };
+    gl.viewport(0, 0, w, h);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const view = mul(persp(0.49, w / h, 1, 300), move(0, 0.8, -80));
+    const turn = mul(rotX(pitch), rotY(yaw));
+    parts.forEach((part) => {
+      const [rx, rz] = pose[part.name] || [0, 0];
+      const [px, py, pz] = part.pivot;
+      const own = mul(rotZ(rz), rotX(rx));
+      const local = mul(move(px, py, pz), mul(own, move(-px, -py, -pz)));
+      gl.uniformMatrix4fv(loc.uMvp, false, mul(view, mul(turn, mul(move(0, -16, 0), local))));
+      gl.uniformMatrix4fv(loc.uModel, false, mul(turn, own));
+      part.layers.forEach(({ buffer, isOver }) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 32, 0);
+        gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 32, 12);
+        gl.vertexAttribPointer(loc.aUv, 2, gl.FLOAT, false, 32, 24);
+        gl.uniform1i(loc.uOver, isOver ? 1 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+      });
+    });
+    if (live) request();
+  }
+  function request() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  const clampPitch = (v) => Math.max(-0.5, Math.min(0.5, v));
+  canvas.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+    spin = 0;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('drag');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) * 0.012;
+    yaw += dx;
+    pitch = clampPitch(pitch + (e.clientY - drag.y) * 0.008);
+    spin = Math.max(-0.25, Math.min(0.25, dx));
+    drag = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+    request();
+  });
+  const release = (e) => {
+    if (drag && e.timeStamp - drag.at > 80) spin = 0; // გაჩერებული მაუსი ინერციას არ ტოვებს
+    drag = null;
+    canvas.classList.remove('drag');
+    request();
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('dblclick', () => { yaw = -0.45; pitch = 0.08; spin = 0; request(); });
+  canvas.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    yaw += step[0]; pitch = clampPitch(pitch + step[1]); spin = 0;
+    request();
+  });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+  canvas.addEventListener('webglcontextrestored', () => { parts = []; if (init() && atlas) { upload(); request(); } });
+  document.addEventListener('visibilitychange', request);
+  new ResizeObserver(request).observe(canvas);
+
+  if (!init()) return null;
+  return {
+    setSkin(next) { atlas = next; upload(); request(); },
+    show: request,
+  };
+})();
+
 function setSkin(dataUrl) {
   if (!dataUrl) { S.skinImg = null; paintSkins(); renderProfile(); return; }
   const img = new Image();
@@ -1120,6 +1339,7 @@ function renderProfile() {
   $('nameNote').textContent = t('prof.nameHint');
   $('nameNote').className = 'note';
   $('uuidLine').textContent = S.cfg.uuid || '';
+  $('skin3d').setAttribute('aria-label', t('prof.rotate'));
   $('btnSkinClear').disabled = !S.skinImg;
   $('skinNote').textContent = (S.skinImg ? '' : t('prof.noSkin') + ' ') + t('prof.skinNote');
   paintSkins();

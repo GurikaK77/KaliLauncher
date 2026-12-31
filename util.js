@@ -18,7 +18,7 @@ const ADOPT_ARCH = ({ x64: 'x64', ia32: 'x86', arm64: 'aarch64' })[process.arch]
 const JAVA_BIN = MC_OS === 'windows' ? 'java.exe' : 'java';
 const UA = 'KaliLauncher/1.0 (+standalone)';
 
-let ROOT = path.join(os.homedir(), '.rocket-launcher');
+let ROOT = path.join(os.homedir(), '.kalilauncher');
 function setRoot(dir) { ROOT = dir; }
 
 const P = {

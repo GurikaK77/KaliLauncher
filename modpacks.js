@@ -8,8 +8,8 @@ const crypto = require('crypto');
 const U = require('./util');
 const { P } = U;
 
-const INDEX = '.rocket-index.json';
-const META = '.rocket-pack.json';
+const INDEX = '.kali-index.json';
+const META = '.kali-pack.json';
 
 /** განახლებისას არასოდეს ვშლით და არ ვწერთ ამ ადგილებს. */
 const PROTECTED = [
@@ -27,6 +27,22 @@ const sourceDir = () => SOURCE_DIR;
 const packSource = (id) => path.join(SOURCE_DIR, id);
 const packFiles = (id) => path.join(SOURCE_DIR, id, 'files');
 const instanceDir = (id) => P.instances('pack-' + U.slug(id));
+
+/** ძველი სახელით შექმნილი სამსახურებრივი ფაილები გადაგვაქვს ახალზე, რომ დაყენებული პაკები არ დაიკარგოს. */
+async function migrateLegacy() {
+  const dirs = await fsp.readdir(P.instances(), { withFileTypes: true }).catch(() => []);
+  for (const d of dirs) {
+    if (!d.isDirectory() || !d.name.startsWith('pack-')) continue;
+    const dir = P.instances(d.name);
+    for (const name of await fsp.readdir(dir).catch(() => [])) {
+      const found = /^\.[a-z0-9-]+-(pack|index)\.json$/i.exec(name);
+      if (!found) continue;
+      const target = found[1].toLowerCase() === 'pack' ? META : INDEX;
+      if (name === target || (await U.exists(path.join(dir, target)))) continue;
+      await fsp.rename(path.join(dir, name), path.join(dir, target)).catch(() => {});
+    }
+  }
+}
 
 /* ---------- წაკითხვა ---------- */
 
@@ -338,6 +354,6 @@ async function create(options = {}, author = 'Player') {
 }
 
 module.exports = {
-  setSourceDir, sourceDir, instanceDir, packSource,
+  setSourceDir, sourceDir, instanceDir, packSource, migrateLegacy,
   available, installed, install, update, remove, markPlayed, create,
 };

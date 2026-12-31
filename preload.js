@@ -7,7 +7,7 @@ const call = async (channel, arg) => {
   return res.data;
 };
 
-contextBridge.exposeInMainWorld('rocket', {
+contextBridge.exposeInMainWorld('kali', {
   getConfig: () => call('config:get'),
   setConfig: (patch) => call('config:set', patch),
   getVersion: () => call('app:version'),
